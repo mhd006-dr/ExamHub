@@ -46,5 +46,5 @@
 
 1. **استنساخ المستودع:**
    ```bash
-   git clone [https://github.com/USERNAME/ExamHub.git](https://github.com/USERNAME/ExamHub.git)
+   git clone [https://github.com/USERNAME/ExamHub.git](https://github.com/mhd006-dr/ExamHub.git)
    cd ExamHub
