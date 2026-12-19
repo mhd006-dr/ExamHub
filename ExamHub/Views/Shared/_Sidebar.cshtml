@@ -1,0 +1,58 @@
+﻿@using ExamHub.Models.Enums
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var isAdmin = User.Identity?.IsAuthenticated == true && User.IsInRole(UserRole.Admin.ToString());
+    var isTeacher = User.Identity?.IsAuthenticated == true && User.IsInRole(UserRole.Teacher.ToString());
+}
+
+@if (isAdmin || isTeacher)
+{
+    <aside class="d-none d-lg-block eh-sidebar">
+        <div class="eh-sidebar-header">
+            <div class="eh-sidebar-title">@(isAdmin ? "إدارة المنصة" : "مساحة المعلم")</div>
+            <div class="eh-sidebar-subtitle">@(isAdmin ? "لوحة المدير" : "إدارة الأسئلة والاختبارات")</div>
+        </div>
+
+        <nav class="eh-sidebar-nav" aria-label="القائمة الجانبية">
+            @if (isAdmin)
+            {
+                <a asp-controller="Admin" asp-action="Index"
+                   class="eh-sidebar-link @(currentController == "Admin" && currentAction == "Index" ? "active" : "")">
+                    الداشبورد
+                </a>
+                <a asp-controller="Admin" asp-action="Users"
+                   class="eh-sidebar-link @(currentController == "Admin" && currentAction == "Users" ? "active" : "")">
+                    المستخدمون
+                </a>
+                <a asp-controller="Admin" asp-action="Specializations"
+                   class="eh-sidebar-link @(currentController == "Admin" && currentAction == "Specializations" ? "active" : "")">
+                    التخصصات
+                </a>
+                <a asp-controller="Admin" asp-action="InviteCodes"
+                   class="eh-sidebar-link @(currentController == "Admin" && currentAction == "InviteCodes" ? "active" : "")">
+                    أكواد الدعوة
+                </a>
+            }
+            else if (isTeacher)
+            {
+                <a asp-controller="Teacher" asp-action="Index"
+                   class="eh-sidebar-link @(currentController == "Teacher" && currentAction == "Index" ? "active" : "")">
+                    لوحة المعلم
+                </a>
+                <a asp-controller="Teacher" asp-action="QuestionBank"
+                   class="eh-sidebar-link @(currentController == "Teacher" && currentAction == "QuestionBank" ? "active" : "")">
+                    بنك الأسئلة
+                </a>
+                <a asp-controller="Teacher" asp-action="Exams"
+                   class="eh-sidebar-link @(currentController == "Teacher" && (currentAction == "Exams" || currentAction == "ExamDetails") ? "active" : "")">
+                    الاختبارات
+                </a>
+                <a asp-controller="Teacher" asp-action="Attempts"
+                   class="eh-sidebar-link @(currentController == "Teacher" && currentAction == "Attempts" ? "active" : "")">
+                    محاولات الطلاب
+                </a>
+            }
+        </nav>
+    </aside>
+}

@@ -1,0 +1,153 @@
+﻿@model ExamHub.ViewModels.Account.RegisterViewModel
+@{
+    ViewData["Title"] = "إنشاء حساب";
+    ViewData["HideTopbar"] = true;
+    var isTeacher = string.Equals(Model.ActiveTab, "Teacher", StringComparison.OrdinalIgnoreCase);
+
+    var modelLevelErrors = ViewData.ModelState[string.Empty]?.Errors
+        .Select(e => e.ErrorMessage)
+        .Where(m => !string.IsNullOrWhiteSpace(m))
+        .ToList() ?? new List<string>();
+
+    if (modelLevelErrors.Any())
+    {
+        ViewData["SnackbarErrors"] = modelLevelErrors;
+    }
+}
+
+<div class="row justify-content-center eh-register-wrapper" dir="rtl">
+    <div class="col-md-8 col-lg-6">
+        <div class="card eh-register-card">
+            <div class="card-body p-4 p-md-5">
+                <div class="eh-register-brand text-center">
+                    <img src="~/images/Logo.jpg" alt="ExamHub Logo" class="eh-register-logo" />
+                    <h3 class="eh-register-title">إنشاء حساب جديد</h3>
+                    <p class="eh-register-subtitle">اختر نوع الحساب وأدخل بياناتك للبدء في ExamHub</p>
+                </div>
+
+                <form asp-action="Register" method="post" id="registerForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ActiveTab" id="activeTabInput" />
+
+                    <!-- تبويبات اختيار نوع الحساب داخل الفورم -->
+                    <ul class="nav nav-pills nav-fill mb-4 eh-role-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button type="button"
+                                    class="nav-link eh-role-tab-btn @(!isTeacher ? "active" : "")"
+                                    id="tab-student-btn"
+                                    data-role-tab="Student">
+                                حساب طالب
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button type="button"
+                                    class="nav-link eh-role-tab-btn @(isTeacher ? "active" : "")"
+                                    id="tab-teacher-btn"
+                                    data-role-tab="Teacher">
+                                حساب معلم
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- الحقول المشتركة -->
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- الحقول الخاصة بالمعلم فقط -->
+                    <div id="teacherFieldsSection" class="@(isTeacher ? "" : "d-none") pt-3 mt-2 eh-teacher-section">
+                        <div class="mb-3">
+                            <label asp-for="InviteCode" class="form-label"></label>
+                            <input asp-for="InviteCode"
+                                   class="form-control text-uppercase"
+                                   id="inviteCodeInput"
+                                   placeholder="مثال: INV-8K4M-2P9X" />
+                            <span asp-validation-for="InviteCode" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SpecializationId" class="form-label"></label>
+                            <select asp-for="SpecializationId"
+                                    asp-items="Model.Specializations"
+                                    class="form-select"
+                                    id="specializationSelect">
+                                <option value="">-- اختر التخصص --</option>
+                            </select>
+                            <span asp-validation-for="SpecializationId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary eh-register-submit-btn w-100 py-2 mt-2" id="submitRegisterBtn">
+                        @(isTeacher ? "إنشاء حساب معلم" : "إنشاء حساب طالب")
+                    </button>
+                </form>
+
+                <hr class="my-4 eh-register-divider" />
+
+                <div class="text-center">
+                    <span class="text-muted">لديك حساب بالفعل؟</span>
+                    <a asp-action="Login" class="fw-semibold text-decoration-none eh-login-link">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function() {
+            const activeTabInput = document.getElementById("activeTabInput");
+            const teacherSection = document.getElementById("teacherFieldsSection");
+            const inviteCodeInput = document.getElementById("inviteCodeInput");
+            const specializationSelect = document.getElementById("specializationSelect");
+            const submitBtn = document.getElementById("submitRegisterBtn");
+            const tabButtons = document.querySelectorAll("[data-role-tab]");
+
+            function applyTabState(tabName) {
+                const isTeacher = tabName === "Teacher";
+                activeTabInput.value = isTeacher ? "Teacher" : "Student";
+
+                tabButtons.forEach(btn => {
+                    const active = btn.getAttribute("data-role-tab") === (isTeacher ? "Teacher" : "Student");
+                    btn.classList.toggle("active", active);
+                });
+
+                teacherSection.classList.toggle("d-none", !isTeacher);
+                inviteCodeInput.disabled = !isTeacher;
+                specializationSelect.disabled = !isTeacher;
+
+                submitBtn.textContent = isTeacher ? "إنشاء حساب معلم" : "إنشاء حساب طالب";
+            }
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener("click", function() {
+                    applyTabState(this.getAttribute("data-role-tab"));
+                });
+            });
+
+            applyTabState(activeTabInput.value === "Teacher" ? "Teacher" : "Student");
+        })();
+    </script>
+}

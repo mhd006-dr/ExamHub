@@ -1,0 +1,1555 @@
+﻿:root {
+    --eh-bg-main: #0b1120;
+    --eh-bg-surface: #111827;
+    --eh-bg-elevated: #1e293b;
+    --eh-border: #263349;
+    --eh-border-hover: #3b82f6;
+    --eh-text-primary: #f8fafc;
+    --eh-text-muted: #94a3b8;
+    --eh-primary: #3b82f6;
+    --eh-primary-hover: #2563eb;
+    --eh-accent: #06b6d4;
+    --eh-success: #22c55e;
+    --eh-warning: #f59e0b;
+    --eh-danger: #ef4444;
+    --eh-transition: all 0.22s ease;
+}
+
+body.eh-dark-body {
+    background-color: var(--eh-bg-main) !important;
+    color: var(--eh-text-primary);
+}
+
+.eh-main-content {
+    min-width: 0;
+}
+
+/* البطاقات والجداول والنماذج في الوضع الداكن */
+.eh-dark-body .card {
+    background-color: var(--eh-bg-surface);
+    color: var(--eh-text-primary);
+    border: 1px solid var(--eh-border) !important;
+    transition: var(--eh-transition);
+}
+
+.eh-dark-body .card:hover {
+        border-color: rgba(59, 130, 246, 0.45) !important;
+    }
+
+.eh-dark-body .card-header,
+.eh-dark-body .card-footer {
+    background-color: rgba(30, 41, 59, 0.55) !important;
+    border-color: var(--eh-border) !important;
+    color: var(--eh-text-primary);
+}
+
+.eh-dark-body .text-muted {
+    color: var(--eh-text-muted) !important;
+}
+
+.eh-dark-body .form-control,
+.eh-dark-body .form-select {
+    background-color: var(--eh-bg-elevated);
+    color: var(--eh-text-primary);
+    border: 1px solid var(--eh-border);
+    transition: var(--eh-transition);
+}
+
+.eh-dark-body .form-control:hover,
+.eh-dark-body .form-select:hover {
+        border-color: #475569;
+    }
+
+.eh-dark-body .form-control:focus,
+.eh-dark-body .form-select:focus {
+        background-color: var(--eh-bg-elevated);
+        color: var(--eh-text-primary);
+        border-color: var(--eh-primary);
+        box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.22);
+    }
+
+.eh-dark-body .table {
+    color: var(--eh-text-primary);
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(30, 41, 59, 0.35);
+    --bs-table-hover-bg: rgba(59, 130, 246, 0.12);
+    border-color: var(--eh-border);
+}
+
+.eh-dark-body .table thead th {
+        background-color: var(--eh-bg-elevated) !important;
+        color: var(--eh-text-primary);
+        border-bottom-color: var(--eh-border) !important;
+    }
+
+.eh-dark-body .table td,
+.eh-dark-body .table th {
+        border-color: var(--eh-border);
+        transition: background-color 0.18s ease;
+    }
+.table td{
+    color: var(--eh-text-primary);
+}
+
+/* الأزرار مع Hover مريح */
+.eh-dark-body .btn {
+    transition: var(--eh-transition);
+}
+
+.eh-dark-body .btn:hover {
+        transform: translateY(-1px);
+    }
+
+.eh-dark-body .btn-primary {
+    background-color: var(--eh-primary);
+    border-color: var(--eh-primary);
+}
+
+.eh-dark-body .btn-primary:hover {
+        background-color: var(--eh-primary-hover);
+        border-color: var(--eh-primary-hover);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.28);
+    }
+
+.eh-dark-body .btn-outline-secondary {
+    color: var(--eh-text-primary);
+    border-color: #334155;
+}
+
+.eh-dark-body .btn-outline-secondary:hover {
+        background-color: var(--eh-bg-elevated);
+        border-color: var(--eh-accent);
+        color: var(--eh-text-primary);
+    }
+
+/* التنبيهات والفوتر */
+.eh-dark-body .alert {
+    border: 1px solid var(--eh-border);
+}
+
+.eh-footer {
+    background-color: var(--eh-bg-surface);
+    border-top: 1px solid var(--eh-border) !important;
+    color: var(--eh-text-muted);
+}
+
+.eh-footer a {
+        color: var(--eh-text-muted);
+        transition: var(--eh-transition);
+    }
+
+.eh-footer a:hover {
+   color: var(--eh-accent);
+        }
+/* شريط Topbar متدرج */
+.eh-topbar {
+    background: linear-gradient(90deg, #0b1120 0%, #111c33 52%, #0d1629 100%);
+    border-bottom: 1px solid rgba(59, 130, 246, 0.22);
+    box-shadow: 0 6px 24px rgba(2, 6, 23, 0.55);
+    --eh-logo-height: 36px;
+}
+
+.eh-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--eh-text-primary) !important;
+    text-decoration: none;
+    padding: 0.2rem 0.45rem;
+    border-radius: 10px;
+    transition: var(--eh-transition);
+}
+
+.eh-brand-link:hover {
+        background-color: rgba(59, 130, 246, 0.1);
+    }
+
+.eh-brand-logo {
+    height: var(--eh-logo-height);
+    width: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.eh-brand-link:hover .eh-brand-logo {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.45));
+}
+
+.eh-brand-text {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+/* زر تسجيل الدخول بإطار متدرج مع Hover */
+.eh-login-gradient-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.36rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--eh-text-primary);
+    text-decoration: none;
+    border-radius: 9px;
+    background: linear-gradient(#0f172a, #0f172a) padding-box, linear-gradient(135deg, #3b82f6, #06b6d4, #8b5cf6) border-box;
+    border: 1.5px solid transparent;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+}
+
+.eh-login-gradient-btn:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(6, 182, 212, 0.16)) padding-box, linear-gradient(135deg, #60a5fa, #22d3ee, #a78bfa) border-box;
+        box-shadow: 0 6px 18px rgba(59, 130, 246, 0.32), 0 0 12px rgba(6, 182, 212, 0.18);
+    }
+
+.eh-user-badge {
+    background-color: rgba(30, 41, 59, 0.75);
+    border: 1px solid var(--eh-border);
+    border-radius: 8px;
+    padding: 0.28rem 0.65rem;
+    color: var(--eh-text-primary);
+    transition: var(--eh-transition);
+}
+
+.eh-user-badge:hover {
+        border-color: rgba(59, 130, 246, 0.45);
+    }
+
+/* الشريط الجانبي Sidebar */
+.eh-sidebar {
+    width: var(--eh-sidebar-width, 250px);
+    min-height: calc(100vh - 58px);
+    background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+    border-left: 1px solid var(--eh-border);
+    box-shadow: -6px 0 24px rgba(2, 6, 23, 0.45);
+    flex-shrink: 0;
+}
+
+.eh-sidebar-header {
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid var(--eh-border);
+    background: rgba(30, 41, 59, 0.32);
+}
+
+.eh-sidebar-title {
+    font-weight: 700;
+    color: var(--eh-text-primary);
+    font-size: 0.98rem;
+}
+
+.eh-sidebar-subtitle {
+    color: var(--eh-text-muted);
+    font-size: 0.8rem;
+    margin-top: 0.15rem;
+}
+
+.eh-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem;
+}
+
+.eh-sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    color: var(--eh-text-muted);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.eh-sidebar-link:hover {
+        color: var(--eh-text-primary);
+        background-color: rgba(59, 130, 246, 0.11);
+        border-color: rgba(59, 130, 246, 0.24);
+        transform: translateX(-3px);
+    }
+
+.eh-sidebar-link.active {
+        color: #ffffff;
+        font-weight: 600;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.26), rgba(6, 182, 212, 0.14));
+        border-color: rgba(59, 130, 246, 0.55);
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.2);
+    }
+
+/* صفحة تسجيل الدخول Login */
+.eh-login-wrapper {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+}
+
+.eh-login-card {
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.25) !important;
+    border-radius: 16px;
+    box-shadow: 0 18px 45px rgba(2, 6, 23, 0.65);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.eh-login-card:hover {
+        border-color: rgba(59, 130, 246, 0.45) !important;
+        box-shadow: 0 22px 52px rgba(2, 6, 23, 0.75), 0 0 24px rgba(59, 130, 246, 0.12);
+    }
+
+.eh-login-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.eh-login-logo {
+    height: 46px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 10px;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.eh-login-brand:hover .eh-login-logo {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.4));
+}
+
+.eh-login-title {
+    color: var(--eh-text-primary);
+    font-weight: 700;
+    margin: 0;
+}
+
+.eh-login-subtitle {
+    color: var(--eh-text-muted);
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+.eh-login-card .form-label {
+    color: var(--eh-text-primary);
+    font-weight: 500;
+}
+
+.eh-login-card .form-check-input {
+    background-color: var(--eh-bg-elevated);
+    border-color: #475569;
+    cursor: pointer;
+    transition: var(--eh-transition);
+}
+
+.eh-login-card .form-check-input:hover {
+        border-color: var(--eh-primary);
+    }
+
+.eh-login-card .form-check-input:checked {
+        background-color: var(--eh-primary);
+        border-color: var(--eh-primary);
+    }
+
+.eh-login-card .form-check-label {
+    color: var(--eh-text-muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+    .eh-login-card .form-check-label:hover {
+        color: var(--eh-text-primary);
+    }
+
+.eh-login-submit-btn {
+    font-weight: 600;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: none;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+    .eh-login-submit-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+        box-shadow: 0 8px 22px rgba(59, 130, 246, 0.35);
+    }
+
+.eh-login-divider {
+    border-color: var(--eh-border);
+    opacity: 1;
+}
+
+.eh-register-link {
+    color: #60a5fa;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.eh-register-link:hover {
+        color: #22d3ee;
+        text-shadow: 0 0 10px rgba(34, 211, 238, 0.25);
+
+ }
+/* حاوية وسناك بار سفلي مؤقت في الوضع الداكن */
+.eh-snackbar-container {
+    position: fixed;
+    bottom: 1.25rem;
+    inset-inline-start: 1.25rem;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: min(380px, calc(100vw - 2.5rem));
+    pointer-events: none;
+}
+
+.eh-snackbar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.78rem 1rem;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.96);
+    color: var(--eh-text-primary);
+    border: 1px solid var(--eh-border);
+    box-shadow: 0 14px 34px rgba(2, 6, 23, 0.72);
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
+}
+
+.eh-snackbar.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+.eh-snackbar.hiding {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+.eh-snackbar--success {
+    border-color: rgba(34, 197, 94, 0.55);
+    box-shadow: 0 14px 34px rgba(2, 6, 23, 0.72), 0 0 16px rgba(34, 197, 94, 0.18);
+}
+
+.eh-snackbar--info {
+    border-color: rgba(59, 130, 246, 0.55);
+    box-shadow: 0 14px 34px rgba(2, 6, 23, 0.72), 0 0 16px rgba(59, 130, 246, 0.18);
+}
+
+.eh-snackbar--error {
+    border-color: rgba(239, 68, 68, 0.6);
+    box-shadow: 0 14px 34px rgba(2, 6, 23, 0.72), 0 0 16px rgba(239, 68, 68, 0.2);
+}
+
+.eh-snackbar-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.eh-snackbar--success .eh-snackbar-dot {
+    background-color: var(--eh-success);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+}
+
+.eh-snackbar--info .eh-snackbar-dot {
+    background-color: var(--eh-primary);
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.75);
+}
+
+.eh-snackbar--error .eh-snackbar-dot {
+    background-color: var(--eh-danger);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+}
+
+.eh-snackbar-close {
+    background: transparent;
+    border: none;
+    color: var(--eh-text-muted);
+    font-size: 1.05rem;
+    line-height: 1;
+    padding: 0.1rem 0.25rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.eh-snackbar-close:hover {
+        color: var(--eh-text-primary);
+        background-color: rgba(148, 163, 184, 0.14);
+    }
+
+/* صفحة إنشاء الحساب Register */
+.eh-register-wrapper {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+}
+
+.eh-register-card {
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.25) !important;
+    border-radius: 16px;
+    box-shadow: 0 18px 45px rgba(2, 6, 23, 0.65);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.eh-register-card:hover {
+        border-color: rgba(59, 130, 246, 0.45) !important;
+        box-shadow: 0 22px 52px rgba(2, 6, 23, 0.75), 0 0 24px rgba(59, 130, 246, 0.12);
+    }
+
+.eh-register-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.5rem;
+}
+
+.eh-register-logo {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 10px;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.eh-register-brand:hover .eh-register-logo {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.4));
+}
+
+.eh-register-title {
+    color: var(--eh-text-primary);
+    font-weight: 700;
+    margin: 0;
+}
+
+.eh-register-subtitle {
+    color: var(--eh-text-muted);
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+/* تبويبات اختيار نوع الحساب */
+.eh-role-tabs {
+    background-color: rgba(11, 17, 32, 0.85) !important;
+    border: 1px solid var(--eh-border);
+    border-radius: 12px !important;
+    padding: 0.28rem !important;
+    gap: 0.3rem;
+}
+
+.eh-role-tab-btn {
+    color: var(--eh-text-muted) !important;
+    border-radius: 9px !important;
+    font-weight: 600;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.eh-role-tab-btn:hover {
+        color: var(--eh-text-primary) !important;
+        background-color: rgba(59, 130, 246, 0.12);
+        border-color: rgba(59, 130, 246, 0.25);
+    }
+
+.eh-role-tab-btn.active {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+        border-color: rgba(96, 165, 250, 0.45);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.28);
+    }
+
+.eh-register-card .form-label {
+    color: var(--eh-text-primary);
+    font-weight: 500;
+}
+
+.eh-teacher-section {
+    border-top: 1px solid var(--eh-border) !important;
+}
+
+.eh-register-submit-btn {
+    font-weight: 600;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: none;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+    .eh-register-submit-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+        box-shadow: 0 8px 22px rgba(59, 130, 246, 0.35);
+    }
+
+.eh-register-divider {
+    border-color: var(--eh-border);
+    opacity: 1;
+}
+
+.eh-login-link {
+    color: #60a5fa;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+    .eh-login-link:hover {
+        color: #22d3ee;
+        text-shadow: 0 0 10px rgba(34, 211, 238, 0.25);
+    }
+/* حاويات المخططات البيانية في الوضع الداكن */
+.eh-chart-card {
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+    border: 1px solid var(--eh-border) !important;
+    border-radius: 14px;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.eh-chart-card:hover {
+        border-color: rgba(59, 130, 246, 0.45) !important;
+        box-shadow: 0 14px 32px rgba(2, 6, 23, 0.55);
+    }
+
+.eh-chart-title {
+    color: var(--eh-text-primary);
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 0;
+}
+
+.eh-chart-subtitle {
+    color: var(--eh-text-muted);
+    font-size: 0.82rem;
+    margin: 0.15rem 0 0;
+}
+
+.eh-chart-canvas-wrap {
+    position: relative;
+    height: 290px;
+    width: 100%;
+}
+
+.eh-chart-canvas-wrap--sm {
+    height: 240px;
+}
+/* لوحة تحكم المدير - بطاقات KPI وشريط الوصول المختصر */
+.eh-admin-header {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(59, 130, 246, 0.16);
+}
+
+.eh-kpi-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px !important;
+    background: linear-gradient(160deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1px solid var(--eh-border) !important;
+    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+ .eh-kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        inset-inline: 0;
+        height: 3px;
+        background: var(--eh-kpi-accent, linear-gradient(90deg, #3b82f6, #06b6d4));
+        opacity: 0.85;
+        transition: opacity 0.24s ease, height 0.24s ease;
+    }
+
+.eh-kpi-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(59, 130, 246, 0.5) !important;
+        box-shadow: 0 16px 36px rgba(2, 6, 23, 0.72), 0 0 22px rgba(59, 130, 246, 0.14);
+    }
+
+.eh-kpi-card:hover::before {
+            opacity: 1;
+            height: 4px;
+        }
+
+.eh-kpi-card--blue {
+    --eh-kpi-accent: linear-gradient(90deg, #3b82f6, #60a5fa);
+}
+
+.eh-kpi-card--cyan {
+    --eh-kpi-accent: linear-gradient(90deg, #06b6d4, #22d3ee);
+}
+
+.eh-kpi-card--green {
+    --eh-kpi-accent: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.eh-kpi-card--amber {
+    --eh-kpi-accent: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.eh-kpi-label {
+    color: var(--eh-text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.eh-kpi-value {
+    color: var(--eh-text-primary);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0.35rem 0;
+}
+
+.eh-kpi-meta {
+    font-size: 0.8rem;
+    color: var(--eh-text-muted);
+}
+
+.eh-kpi-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: rgba(59, 130, 246, 0.14);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.28);
+}
+
+.eh-kpi-pill--success {
+    background: rgba(34, 197, 94, 0.14);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.28);
+}
+
+/* شريط تنقل مختصر بديل للبطاقات الطويلة في الأسفل */
+.eh-quick-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    background: rgba(17, 24, 39, 0.85);
+    border: 1px solid var(--eh-border);
+}
+
+.eh-quick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid var(--eh-border);
+    color: var(--eh-text-primary);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.eh-quick-chip:hover {
+        color: #ffffff;
+        transform: translateY(-2px);
+        background: rgba(59, 130, 246, 0.18);
+        border-color: rgba(59, 130, 246, 0.55);
+    }
+
+.eh-quick-chip-count {
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    background: rgba(15, 23, 42, 0.75);
+    color: #38bdf8;
+}
+/* صفحة إدارة المستخدمين - بطاقات الإحصاء، الفلاتر، والجدول */
+.eh-users-stat-card {
+    border-radius: 14px !important;
+    background: linear-gradient(160deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1px solid var(--eh-border) !important;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.eh-users-stat-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(59, 130, 246, 0.45) !important;
+        box-shadow: 0 14px 30px rgba(2, 6, 23, 0.65);
+    }
+
+.eh-users-filter-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.94);
+    border: 1px solid var(--eh-border) !important;
+}
+
+.eh-btn-search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #ffffff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.eh-btn-search:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        filter: brightness(1.07);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.34);
+    }
+
+.eh-btn-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid #334155;
+    color: var(--eh-text-primary);
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.eh-btn-reset:hover {
+        color: #22d3ee;
+        transform: translateY(-1px);
+        background: rgba(30, 41, 59, 1);
+        border-color: #06b6d4;
+        box-shadow: 0 6px 16px rgba(6, 182, 212, 0.16);
+    }
+
+.eh-btn-toggle-disable {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.42);
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.eh-btn-toggle-disable:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        background: #ef4444;
+        border-color: #f87171;
+        box-shadow: 0 6px 16px rgba(239, 68, 68, 0.32);
+    }
+
+.eh-btn-toggle-enable {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.42);
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.eh-btn-toggle-enable:hover {
+        color: #052e16;
+        transform: translateY(-1px);
+        background: #22c55e;
+        border-color: #4ade80;
+        box-shadow: 0 6px 16px rgba(34, 197, 94, 0.3);
+    }
+
+.eh-icon-svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.eh-users-table-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid var(--eh-border) !important;
+    overflow: hidden;
+}
+
+/* صفحة إدارة التخصصات - الفلاتر، الجدول، والـ Modal الداكن */
+.eh-spec-filter-card,
+.eh-spec-table-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid var(--eh-border) !important;
+}
+
+.eh-spec-table-card {
+    overflow: hidden;
+}
+
+.eh-spec-link-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(30, 41, 59, 0.85);
+    color: var(--eh-text-primary);
+    border: 1px solid var(--eh-border);
+}
+
+.eh-btn-add-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #ffffff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.eh-btn-add-primary:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        filter: brightness(1.07);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.34);
+    }
+
+.eh-btn-edit-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.38);
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+ .eh-btn-edit-action:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        background: #3b82f6;
+        border-color: #60a5fa;
+    }
+
+.eh-btn-delete-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.38);
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.eh-btn-delete-action:hover:not(:disabled) {
+        color: #ffffff;
+        transform: translateY(-1px);
+        background: #ef4444;
+        border-color: #f87171;
+    }
+
+.eh-dark-body .modal-content {
+    background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+    color: var(--eh-text-primary);
+    border: 1px solid rgba(59, 130, 246, 0.3) !important;
+    border-radius: 16px;
+}
+
+.eh-dark-body .modal-header,
+.eh-dark-body .modal-footer {
+    border-color: var(--eh-border);
+}
+
+.eh-dark-body .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+/* صفحة أكواد دعوة الأساتذة - بطاقة الكود الجديد، الإحصاء، والجدول */
+.eh-invite-new-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1.2rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(6, 182, 212, 0.1));
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    box-shadow: 0 10px 26px rgba(2, 6, 23, 0.55);
+}
+
+.eh-invite-code-pill {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    color: #38bdf8 !important;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.eh-invite-stat-card,
+.eh-invite-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid var(--eh-border) !important;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.eh-invite-stat-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(59, 130, 246, 0.45) !important;
+        box-shadow: 0 14px 30px rgba(2, 6, 23, 0.65);
+    }
+
+.eh-invite-table-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid var(--eh-border) !important;
+    overflow: hidden;
+}
+
+.eh-btn-copy-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: #e2e8f0;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid #334155;
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.eh-btn-copy-code:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        background: rgba(6, 182, 212, 0.18);
+        border-color: #22d3ee;
+    }
+/* لوحة تحكم المعلم - شارة التخصص وأزرار الهيدر */
+.eh-teacher-spec-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: rgba(6, 182, 212, 0.14);
+    color: #22d3ee;
+    border: 1px solid rgba(6, 182, 212, 0.35);
+}
+
+.eh-btn-outline-accent {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    border-radius: 10px;
+    color: #93c5fd;
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(59, 130, 246, 0.42);
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.eh-btn-outline-accent:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        background: rgba(59, 130, 246, 0.22);
+        border-color: #60a5fa;
+        box-shadow: 0 6px 18px rgba(59, 130, 246, 0.22);
+    }
+
+.eh-kpi-card--purple {
+    --eh-kpi-accent: linear-gradient(90deg, #8b5cf6, #a78bfa);
+}
+/* صفحة إدارة الاختبارات - الفلاتر، الجدول، وأزرار الإجراءات */
+.eh-exams-filter-card,
+.eh-exams-table-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid var(--eh-border) !important;
+}
+
+.eh-exams-table-card {
+    overflow: hidden;
+}
+
+.eh-exam-code-pill {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(59, 130, 246, 0.32);
+    color: #38bdf8 !important;
+    font-weight: 700;
+}
+
+.eh-btn-publish-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: #052e16;
+    background: #22c55e;
+    border: 1px solid #4ade80;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.eh-btn-publish-action:hover {
+        color: #052e16;
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+        box-shadow: 0 6px 16px rgba(34, 197, 94, 0.28);
+    }
+
+.eh-btn-questions-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: var(--eh-text-primary);
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid #334155;
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+ .eh-btn-questions-action:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        background: rgba(59, 130, 246, 0.18);
+        border-color: rgba(59, 130, 246, 0.5);
+    }
+/* صفحة تفاصيل الاختبار - بطاقات اللقطات، الخيارات، وبنك الأسئلة */
+.eh-exam-meta-bar {
+    color: var(--eh-text-muted);
+    font-size: 0.86rem;
+}
+
+.eh-exam-meta-bar strong,
+.eh-exam-meta-bar code {
+        color: var(--eh-text-primary);
+    }
+
+.eh-exam-lock-banner {
+    border-radius: 12px;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #cbd5e1;
+}
+
+.eh-snapshot-card {
+    border-radius: 12px;
+    padding: 1rem;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--eh-border);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.eh-snapshot-card:hover {
+        border-color: rgba(59, 130, 246, 0.45);
+        box-shadow: 0 10px 24px rgba(2, 6, 23, 0.5);
+    }
+
+.eh-option-pill {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    background: rgba(30, 41, 59, 0.85);
+    color: var(--eh-text-primary);
+    border: 1px solid var(--eh-border);
+    margin-inline-start: 0.35rem;
+    margin-bottom: 0.35rem;
+}
+
+.eh-option-pill--correct {
+    background: rgba(34, 197, 94, 0.16);
+    color: #4ade80;
+    border-color: rgba(34, 197, 94, 0.45);
+    font-weight: 600;
+}
+
+.eh-bank-item-card {
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--eh-border);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.eh-bank-item-card:hover {
+        border-color: rgba(59, 130, 246, 0.45);
+        background: rgba(30, 41, 59, 0.55);
+    }
+
+.eh-bank-scroll-list {
+    max-height: 600px;
+    overflow-y: auto;
+    padding-inline-end: 0.2rem;
+}
+/* صفحة محاولات الطلاب والنتائج */
+.eh-attempts-filter-card,
+.eh-attempts-table-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid var(--eh-border) !important;
+}
+
+.eh-attempts-table-card {
+    overflow: hidden;
+}
+
+.eh-attempt-score-main {
+    color: var(--eh-text-primary);
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.eh-attempt-score-total {
+    color: var(--eh-text-muted);
+    font-size: 0.82rem;
+}
+
+.eh-btn-view-answers {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.38);
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.eh-btn-view-answers:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        background: #3b82f6;
+        border-color: #60a5fa;
+    }
+/* صفحة تفاصيل محاولة الطالب */
+.eh-answer-card {
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--eh-border);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+ .eh-answer-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(2, 6, 23, 0.5);
+    }
+
+.eh-answer-card--correct {
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.42);
+}
+
+.eh-answer-card--wrong {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.42);
+}
+
+.eh-answer-card--unanswered {
+    background: rgba(30, 41, 59, 0.65);
+    border-color: rgba(148, 163, 184, 0.3);
+}
+
+.eh-answer-points-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--eh-text-primary);
+    border: 1px solid var(--eh-border);
+}
+
+.eh-answer-meta-row {
+    padding-top: 0.65rem;
+    margin-top: 0.65rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+/* صفحة بنك الأسئلة - الفلاتر، الجدول، وخيارات السؤال */
+.eh-qbank-filter-card,
+.eh-qbank-table-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid var(--eh-border) !important;
+}
+
+.eh-qbank-table-card {
+    overflow: hidden;
+}
+
+.eh-qbank-opt-pill {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: rgba(30, 41, 59, 0.85);
+    color: var(--eh-text-primary);
+    border: 1px solid var(--eh-border);
+    margin-inline-start: 0.3rem;
+    margin-top: 0.25rem;
+}
+
+.eh-qbank-opt-pill--correct {
+    background: rgba(34, 197, 94, 0.16);
+    color: #4ade80;
+    border-color: rgba(34, 197, 94, 0.45);
+    font-weight: 600;
+}
+
+.eh-dark-body .input-group-text {
+    background-color: rgba(15, 23, 42, 0.9);
+    border-color: #334155;
+    color: var(--eh-text-primary);
+}
+/* صفحة دخول اختبار للطالب */
+.eh-student-enter-wrapper {
+    min-height: calc(100vh - 150px);
+    display: flex;
+    align-items: center;
+}
+
+.eh-student-enter-card {
+    background: linear-gradient(170deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.95) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.28) !important;
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(2, 6, 23, 0.68);
+    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.eh-student-enter-card:hover {
+        border-color: rgba(59, 130, 246, 0.48) !important;
+        box-shadow: 0 22px 52px rgba(2, 6, 23, 0.78), 0 0 22px rgba(59, 130, 246, 0.14);
+    }
+
+.eh-access-code-input {
+    letter-spacing: 0.18em;
+    font-size: 1.2rem !important;
+    background-color: rgba(11, 17, 32, 0.9) !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    color: #38bdf8 !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.eh-access-code-input:focus {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 0.22rem rgba(59, 130, 246, 0.25) !important;
+    }
+/* صفحة أداء الاختبار للطالب - العداد، خيارات الإجابة، ولوحة التنقل */
+.eh-timer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #38bdf8;
+    font-weight: 700;
+    font-size: 0.98rem;
+}
+
+.eh-timer-badge--warning {
+    border-color: rgba(245, 158, 11, 0.65);
+    color: #fbbf24;
+}
+
+.eh-timer-badge--danger {
+    border-color: rgba(239, 68, 68, 0.75);
+    color: #f87171;
+}
+
+.eh-take-exam-card {
+    border-radius: 15px !important;
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.95) 100%);
+    border: 1px solid var(--eh-border) !important;
+    box-shadow: 0 16px 38px rgba(2, 6, 23, 0.65);
+}
+
+.eh-option-choice-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.05rem;
+    border-radius: 11px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--eh-border);
+    color: var(--eh-text-primary);
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+ .eh-option-choice-label:hover {
+        border-color: rgba(59, 130, 246, 0.55);
+        background: rgba(30, 41, 59, 0.82);
+    }
+
+ .eh-option-choice-label.is-selected {
+        border-color: #3b82f6;
+        background: rgba(59, 130, 246, 0.18);
+        box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+
+.eh-jump-btn {
+    width: 40px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    border-radius: 8px;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.eh-jump-btn:hover {
+        transform: translateY(-1px);
+    }
+
+.eh-jump-btn--current {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: 1px solid #60a5fa;
+    color: #ffffff;
+}
+
+.eh-jump-btn--answered {
+    background: rgba(34, 197, 94, 0.18);
+    border: 1px solid rgba(34, 197, 94, 0.5);
+    color: #4ade80;
+}
+
+.eh-jump-btn--unanswered {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid #334155;
+    color: var(--eh-text-muted);
+}
+/* صفحة نتيجة الاختبار للطالب */
+.eh-result-item-card {
+    border-radius: 12px;
+    padding: 0.95rem 1.05rem;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--eh-border);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+    .eh-result-item-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(59, 130, 246, 0.42);
+        box-shadow: 0 10px 24px rgba(2, 6, 23, 0.5);
+    }
+
+.eh-result-item-card--correct {
+    border-color: rgba(34, 197, 94, 0.42);
+    background: rgba(34, 197, 94, 0.08);
+}
+
+.eh-result-item-card--wrong {
+    border-color: rgba(239, 68, 68, 0.42);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+.eh-result-item-card--unanswered {
+    border-color: rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.55);
+}
+/* الصفحة التمهيدية للاختبار للطالب */
+.eh-lobby-card {
+    background: linear-gradient(170deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.95) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.28) !important;
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(2, 6, 23, 0.68);
+}
+
+.eh-lobby-meta {
+    color: var(--eh-text-muted);
+    font-size: 0.86rem;
+}
+
+.eh-lobby-meta strong {
+        color: var(--eh-text-primary);
+    }
+
+.eh-lobby-desc-box {
+    border-radius: 12px;
+    padding: 0.95rem 1.1rem;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--eh-border);
+    color: #e2e8f0;
+}
+
+.eh-lobby-stat-box {
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--eh-border);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.eh-lobby-stat-box:hover {
+        transform: translateY(-2px);
+        border-color: rgba(59, 130, 246, 0.45);
+    }
+
+.eh-lobby-window-note {
+    border-radius: 11px;
+    padding: 0.85rem 1rem;
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: var(--eh-text-muted);
+    font-size: 0.85rem;
+}
+
+.eh-lobby-window-note strong {
+        color: var(--eh-text-primary);
+    }
+/* صفحة سجل الاختبارات السابقة للطالب */
+.eh-history-table-card {
+    border-radius: 14px !important;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid var(--eh-border) !important;
+    overflow: hidden;
+}

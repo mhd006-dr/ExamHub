@@ -1,0 +1,24 @@
+﻿## .NET / Visual Studio / Rider
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.dbmdl
+*.jfm
+*.pgi
+*.pidb
+*.svclog
+*.publishsettings
+publish/
+*.nupkg
+*.snupkg
+**/App_Data/
+
+## الأسرار والإعدادات المحلية
+appsettings.Development.json
+appsettings.Local.json
+secrets.json

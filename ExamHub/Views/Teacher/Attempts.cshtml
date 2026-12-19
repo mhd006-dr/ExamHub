@@ -1,0 +1,267 @@
+﻿@using System.Globalization
+@using System.Text.Json
+@model ExamHub.ViewModels.Teacher.TeacherAttemptsIndexViewModel
+@{
+    ViewData["Title"] = "محاولات الطلاب والنتائج";
+    var inProgressCount = Math.Max(0, Model.TotalAttemptsCount - Model.SubmittedAttemptsCount);
+    var failedCount = Math.Max(0, Model.SubmittedAttemptsCount - Model.PassedAttemptsCount);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 eh-admin-header">
+    <div>
+        <h2 class="fw-bold mb-2 d-flex align-items-center gap-2">
+            <svg class="eh-icon-svg" style="width: 22px; height: 22px; color: #3b82f6;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"></path>
+                <path d="m19 9-5 5-4-4-3 3"></path>
+            </svg>
+            <span>محاولات الطلاب والنتائج</span>
+        </h2>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="text-muted small">التخصص:</span>
+            <span class="eh-teacher-spec-pill">@Model.SpecializationName</span>
+        </div>
+    </div>
+
+    <a asp-action="Exams" class="btn eh-btn-reset">
+        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"></path>
+        </svg>
+        <span>العودة للاختبارات</span>
+    </a>
+</div>
+
+<!-- بطاقات ملخص المحاولات -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card eh-kpi-card eh-kpi-card--cyan h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">إجمالي المحاولات</div>
+                <div class="eh-kpi-value">@Model.TotalAttemptsCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card eh-kpi-card eh-kpi-card--blue h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">المحاولات المُسلّمة</div>
+                <div class="eh-kpi-value" style="color: #60a5fa;">@Model.SubmittedAttemptsCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card eh-kpi-card eh-kpi-card--green h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">الناجحون</div>
+                <div class="eh-kpi-value" style="color: #4ade80;">@Model.PassedAttemptsCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card eh-kpi-card eh-kpi-card--amber h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">متوسط الدرجات (المُسلّمة)</div>
+                <div class="eh-kpi-value" style="color: #fbbf24;">@Model.AverageScore.ToString("0.##", CultureInfo.InvariantCulture)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- المخططات البيانية التفاعلية -->
+@if (Model.TotalAttemptsCount > 0)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card eh-chart-card h-100">
+                <div class="card-body p-4">
+                    <h5 class="eh-chart-title">توزيع نتائج وحالة المحاولات</h5>
+                    <p class="eh-chart-subtitle">نسبة الناجحين والراسبين والمحاولات قيد التنفيذ</p>
+                    <div class="eh-chart-canvas-wrap eh-chart-canvas-wrap--sm mt-3">
+                        <canvas id="attemptsResultsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card eh-chart-card h-100">
+                <div class="card-body p-4">
+                    <h5 class="eh-chart-title">ملخص حجم المحاولات</h5>
+                    <p class="eh-chart-subtitle">مقارنة بين الإجمالي والمُسلّمة والناجحين</p>
+                    <div class="eh-chart-canvas-wrap eh-chart-canvas-wrap--sm mt-3">
+                        <canvas id="attemptsSummaryBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- شريط الفلترة والبحث -->
+<div class="card eh-attempts-filter-card mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form asp-action="Attempts" method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small text-muted">الاختبار</label>
+                <select name="examId" asp-items="Model.ExamOptions" class="form-select"></select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small text-muted">حالة المحاولة</label>
+                <select name="statusFilter" class="form-select">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">الكل</option>
+                    <option value="Submitted" selected="@(Model.StatusFilter == "Submitted")">مُسلّمة</option>
+                    <option value="InProgress" selected="@(Model.StatusFilter == "InProgress")">قيد التنفيذ</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small text-muted">النتيجة</label>
+                <select name="resultFilter" class="form-select">
+                    <option value="All" selected="@(Model.ResultFilter == "All")">الكل</option>
+                    <option value="Passed" selected="@(Model.ResultFilter == "Passed")">ناجح</option>
+                    <option value="Failed" selected="@(Model.ResultFilter == "Failed")">راسب</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small text-muted">بحث باسم الطالب أو البريد</label>
+                <input type="text"
+                       name="search"
+                       value="@Model.SearchTerm"
+                       class="form-control"
+                       placeholder="اسم الطالب أو البريد..." />
+            </div>
+
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn eh-btn-search flex-grow-1">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <span>تطبيق</span>
+                </button>
+                <a asp-action="Attempts" class="btn eh-btn-reset" title="إعادة ضبط">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول محاولات الطلاب -->
+<div class="card eh-attempts-table-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>الطالب</th>
+                        <th>الاختبار</th>
+                        <th>البدء والتسليم (UTC)</th>
+                        <th>الدرجة</th>
+                        <th>الحالة والنتيجة</th>
+                        <th class="text-start">التفاصيل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Attempts.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                لا توجد محاولات مطابقة لمعايير التصفية الحالية.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var att in Model.Attempts)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@att.StudentName</div>
+                                    <div class="small text-muted">@att.StudentEmail</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@att.ExamTitle</div>
+                                    <div class="small text-muted">
+                                        الإجابات: @att.AnsweredQuestionsCount / @att.TotalQuestionsCount
+                                    </div>
+                                </td>
+                                <td class="small">
+                                    <div>البدء: @att.StartedAt.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</div>
+                                    <div class="text-muted">
+                                        التسليم: @(att.SubmittedAt.HasValue ? att.SubmittedAt.Value.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture) : "لم يُسلّم بعد")
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="eh-attempt-score-main">@att.Score.ToString("0.##", CultureInfo.InvariantCulture)</span>
+                                    <span class="eh-attempt-score-total">/ @att.TotalScore.ToString("0.##", CultureInfo.InvariantCulture)</span>
+                                    <div class="small text-muted">النجاح: @att.PassingScore.ToString("0.##", CultureInfo.InvariantCulture)</div>
+                                </td>
+                                <td>
+                                    @if (!att.IsSubmitted)
+                                    {
+                                        <span class="badge bg-warning text-dark">قيد التنفيذ</span>
+                                    }
+                                    else if (att.IsPassed)
+                                    {
+                                        <span class="badge bg-success">ناجح</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">راسب</span>
+                                    }
+                                </td>
+                                <td class="text-start">
+                                    <a asp-action="AttemptDetails"
+                                       asp-route-id="@att.AttemptId"
+                                       class="btn btn-sm eh-btn-view-answers">
+                                        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                        <span>عرض الإجابات</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+    <script>
+        (function() {
+            const charts = window.ExamHubAdminCharts;
+            if (!charts || (@Model.TotalAttemptsCount) <= 0) return;
+
+            const p = charts.palette;
+
+            charts.renderDoughnutChart(
+                "attemptsResultsChart",
+                        @Html.Raw(JsonSerializer.Serialize(new[] { "ناجح", "راسب", "قيد التنفيذ" })),
+                        @Html.Raw(JsonSerializer.Serialize(new[] { Model.PassedAttemptsCount, failedCount, inProgressCount })),
+                [p.green, p.red, p.amber]
+            );
+
+            charts.renderBarChart(
+                "attemptsSummaryBarChart",
+                        @Html.Raw(JsonSerializer.Serialize(new[] { "إجمالي المحاولات", "المُسلّمة", "الناجحون" })),
+                        @Html.Raw(JsonSerializer.Serialize(new[] { Model.TotalAttemptsCount, Model.SubmittedAttemptsCount, Model.PassedAttemptsCount })),
+                [p.cyan, p.blue, p.green],
+                false
+            );
+        })();
+    </script>
+}

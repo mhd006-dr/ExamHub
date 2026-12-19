@@ -1,0 +1,314 @@
+﻿@model ExamHub.ViewModels.Admin.SpecializationIndexViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "إدارة التخصصات";
+    var reopenModal = TempData["ReopenSpecializationModal"] as string == "true";
+
+    var modelLevelErrors = ViewData.ModelState[string.Empty]?.Errors
+        .Select(e => e.ErrorMessage)
+        .Where(m => !string.IsNullOrWhiteSpace(m))
+        .ToList() ?? new List<string>();
+
+    if (modelLevelErrors.Any())
+    {
+        ViewData["SnackbarErrors"] = modelLevelErrors;
+    }
+
+    var chartLabels = Model.Items.Select(i => i.Name).ToList();
+    var chartTotals = Model.Items.Select(i => i.TeachersCount + i.QuestionsCount + i.ExamsCount).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
+            <svg class="eh-icon-svg" style="width: 22px; height: 22px; color: #3b82f6;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+            <span>إدارة التخصصات</span>
+        </h2>
+        <p class="text-muted mb-0">إضافة، تعديل، بحث، وحذف التخصصات العلمية في المنصة</p>
+    </div>
+
+    <button type="button"
+            class="btn eh-btn-add-primary"
+            id="openCreateSpecializationBtn"
+            data-bs-toggle="modal"
+            data-bs-target="#specializationModal">
+        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+        </svg>
+        <span>إضافة تخصص</span>
+    </button>
+</div>
+
+<!-- مخطط بياني يوضح حجم الارتباطات لكل تخصص -->
+@if (Model.Items.Any())
+{
+    <div class="card eh-chart-card mb-4">
+        <div class="card-body p-4">
+            <h5 class="eh-chart-title">نشاط التخصصات حسب إجمالي الارتباطات</h5>
+            <p class="eh-chart-subtitle">مجموع المدرسين والأسئلة والاختبارات المرتبطة بكل تخصص</p>
+            <div class="eh-chart-canvas-wrap eh-chart-canvas-wrap--sm mt-3">
+                <canvas id="specializationsLinksChart"></canvas>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- شريط البحث والتصفية -->
+<div class="card eh-spec-filter-card mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form asp-action="Specializations" method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small text-muted">بحث بالاسم أو الوصف</label>
+                <input type="text"
+                       name="search"
+                       value="@Model.SearchTerm"
+                       class="form-control"
+                       placeholder="اكتب اسم التخصص أو كلمة من الوصف..." />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small text-muted">الحالة</label>
+                <select name="statusFilter" class="form-select">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">الكل</option>
+                    <option value="Active" selected="@(Model.StatusFilter == "Active")">فعّال</option>
+                    <option value="Inactive" selected="@(Model.StatusFilter == "Inactive")">معطّل</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn eh-btn-search flex-grow-1">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <span>بحث</span>
+                </button>
+                <a asp-action="Specializations" class="btn eh-btn-reset">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>إعادة ضبط</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول التخصصات -->
+<div class="card eh-spec-table-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>التخصص</th>
+                        <th>الوصف</th>
+                        <th>الارتباطات</th>
+                        <th>الحالة</th>
+                        <th class="text-start">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                لا توجد تخصصات مطابقة لمعايير البحث الحالية.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.Name</td>
+                                <td class="text-muted small">
+                                    @(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)
+                                </td>
+                                <td class="small">
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span class="eh-spec-link-badge">مدرسون: @item.TeachersCount</span>
+                                        <span class="eh-spec-link-badge">أسئلة: @item.QuestionsCount</span>
+                                        <span class="eh-spec-link-badge">اختبارات: @item.ExamsCount</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">فعّال</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">معطّل</span>
+                                    }
+                                </td>
+                                <td class="text-start">
+                                    <div class="d-inline-flex gap-1">
+                                        <button type="button"
+                                                class="btn btn-sm eh-btn-edit-action edit-specialization-btn"
+                                                data-id="@item.Id"
+                                                data-name="@item.Name"
+                                                data-description="@(item.Description ?? string.Empty)"
+                                                data-active="@item.IsActive.ToString().ToLower()"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#specializationModal">
+                                            <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                                            </svg>
+                                            <span>تعديل</span>
+                                        </button>
+
+                                        <form asp-action="DeleteSpecialization"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('هل أنت متأكد من حذف التخصص «@item.Name»؟');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="search" value="@Model.SearchTerm" />
+                                            <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                            <button type="submit"
+                                                    class="btn btn-sm eh-btn-delete-action"
+                                                    disabled="@(!item.CanDelete)"
+                                                    title="@(item.CanDelete ? "حذف التخصص" : "مرتبط ببيانات ولا يمكن حذفه")">
+                                                <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M3 6h18"></path>
+                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                </svg>
+                                                <span>حذف</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Dialog (Modal) الإضافة والتعديل -->
+<div class="modal fade"
+     id="specializationModal"
+     tabindex="-1"
+     aria-labelledby="specializationModalLabel"
+     aria-hidden="true"
+     dir="rtl">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+            <form asp-action="SaveSpecialization" method="post" id="specializationForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="search" value="@Model.SearchTerm" />
+                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                <input asp-for="FormModel.Id" type="hidden" id="specIdInput" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="specializationModalLabel">
+                        @(Model.FormModel.Id.HasValue && Model.FormModel.Id.Value > 0 ? "تعديل تخصص" : "إضافة تخصص جديد")
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label asp-for="FormModel.Name" class="form-label"></label>
+                        <input asp-for="FormModel.Name" class="form-control" id="specNameInput" />
+                        <span asp-validation-for="FormModel.Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="FormModel.Description" class="form-label"></label>
+                        <textarea asp-for="FormModel.Description"
+                                  class="form-control"
+                                  rows="3"
+                                  id="specDescInput"></textarea>
+                        <span asp-validation-for="FormModel.Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input asp-for="FormModel.IsActive" class="form-check-input" id="specActiveInput" />
+                        <label asp-for="FormModel.IsActive" class="form-check-label"></label>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary" id="saveSpecializationBtn">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+    <script>
+        (function() {
+            const charts = window.ExamHubAdminCharts;
+            if (charts) {
+                const labels = @Html.Raw(JsonSerializer.Serialize(chartLabels));
+                const values = @Html.Raw(JsonSerializer.Serialize(chartTotals));
+                if (labels.length > 0) {
+                    charts.renderBarChart(
+                        "specializationsLinksChart",
+                        labels,
+                        values,
+                        charts.palette.blue,
+                        true
+                    );
+                }
+            }
+
+            const modalElement = document.getElementById("specializationModal");
+            const modalLabel = document.getElementById("specializationModalLabel");
+            const idInput = document.getElementById("specIdInput");
+            const nameInput = document.getElementById("specNameInput");
+            const descInput = document.getElementById("specDescInput");
+            const activeInput = document.getElementById("specActiveInput");
+            const openCreateBtn = document.getElementById("openCreateSpecializationBtn");
+            const editButtons = document.querySelectorAll(".edit-specialization-btn");
+
+            function setCreateMode() {
+                modalLabel.textContent = "إضافة تخصص جديد";
+                idInput.value = "";
+                nameInput.value = "";
+                descInput.value = "";
+                activeInput.checked = true;
+            }
+
+            function setEditMode(btn) {
+                modalLabel.textContent = "تعديل تخصص";
+                idInput.value = btn.getAttribute("data-id") || "";
+                nameInput.value = btn.getAttribute("data-name") || "";
+                descInput.value = btn.getAttribute("data-description") || "";
+                activeInput.checked = btn.getAttribute("data-active") === "true";
+            }
+
+            openCreateBtn?.addEventListener("click", setCreateMode);
+
+            editButtons.forEach(btn => {
+                btn.addEventListener("click", function() {
+                    setEditMode(this);
+                });
+            });
+
+            @if (reopenModal)
+                {
+                    <text>
+                            const modalInstance = bootstrap.Modal.getOrCreateInstance(modalElement);
+                            modalInstance.show();
+                    </text>
+            }
+                })();
+    </script>
+}

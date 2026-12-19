@@ -1,0 +1,65 @@
+﻿@model ExamHub.ViewModels.Student.EnterExamCodeViewModel
+@{
+    ViewData["Title"] = "دخول اختبار";
+
+    var modelLevelErrors = ViewData.ModelState[string.Empty]?.Errors
+        .Select(e => e.ErrorMessage)
+        .Where(m => !string.IsNullOrWhiteSpace(m))
+        .ToList() ?? new List<string>();
+
+    if (modelLevelErrors.Any())
+    {
+        ViewData["SnackbarErrors"] = modelLevelErrors;
+    }
+}
+
+<div class="row justify-content-center eh-student-enter-wrapper" dir="rtl">
+    <div class="col-md-6 col-lg-5">
+        <div class="card eh-student-enter-card">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                    <h3 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                        <svg class="eh-icon-svg" style="width: 21px; height: 21px; color: #3b82f6;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                        <span>دخول اختبار</span>
+                    </h3>
+                    <a asp-action="History" class="btn btn-sm eh-btn-reset">
+                        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                            <path d="M12 7v5l3 3"></path>
+                        </svg>
+                        <span>سجل اختباراتي</span>
+                    </a>
+                </div>
+
+                <p class="text-muted small mb-4">
+                    أدخل كود الاختبار الذي زوّدك به المدرس للانتقال إلى الصفحة التمهيدية وبدء المحاولة.
+                </p>
+
+                <form asp-action="EnterCode" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-4">
+                        <label asp-for="AccessCode" class="form-label fw-semibold"></label>
+                        <input asp-for="AccessCode"
+                               class="form-control form-control-lg text-center text-uppercase fw-bold eh-access-code-input"
+                               placeholder="مثال: CSK-92PX"
+                               dir="ltr" />
+                        <span asp-validation-for="AccessCode" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn eh-register-submit-btn w-100 py-2 fw-semibold">
+                        متابعة إلى الاختبار
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

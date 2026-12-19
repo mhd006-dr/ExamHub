@@ -1,0 +1,140 @@
+﻿@using ExamHub.Models.Enums
+@{
+    var showAdminSidebar = User.Identity?.IsAuthenticated == true &&
+                             (User.IsInRole(UserRole.Admin.ToString()) || User.IsInRole(UserRole.Teacher.ToString()));
+    var hideTopbar = ViewData["HideTopbar"] as bool? == true || User.Identity?.IsAuthenticated != true;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ExamHub</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dark-theme.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="eh-dark-body d-flex flex-column min-vh-100">
+    @if (!hideTopbar)
+    {
+        <header>
+            <partial name="_Topbar" />
+        </header>
+    }
+
+    <div class="d-flex flex-grow-1">
+        @if (showAdminSidebar)
+        {
+            <partial name="_Sidebar" />
+        }
+
+        <main class="@(showAdminSidebar ? "flex-grow-1 p-4 eh-main-content" : "container my-4 flex-grow-1 eh-main-content")">
+            @if (TempData["SuccessMessage"] is string successMsg)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @successMsg
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] is string errorMsg)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @errorMsg
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="eh-footer py-3 mt-auto">
+        <div class="container text-center small">
+            &copy; @DateTime.UtcNow.Year - ExamHub - منصة الاختبارات الإلكترونية
+        </div>
+    </footer>
+    <div id="ehSnackbarContainer" class="eh-snackbar-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+            window.showExamHubSnackbar = function (message, variant = "info", durationMs = 4000) {
+                if (!message || !message.trim()) return;
+                const container = document.getElementById("ehSnackbarContainer");
+                if (!container) return;
+
+                const allowed = ["success", "info", "error"];
+                const safeVariant = allowed.includes(variant) ? variant : "info";
+
+                const toast = document.createElement("div");
+                toast.className = `eh-snackbar eh-snackbar--${safeVariant}`;
+                toast.setAttribute("role", "status");
+
+                const dot = document.createElement("span");
+                dot.className = "eh-snackbar-dot";
+
+                const text = document.createElement("span");
+                text.className = "flex-grow-1";
+                text.textContent = message.trim();
+
+                const closeBtn = document.createElement("button");
+                closeBtn.type = "button";
+                closeBtn.className = "eh-snackbar-close";
+                closeBtn.setAttribute("aria-label", "إغلاق");
+                closeBtn.innerHTML = "&times;";
+
+                const dismiss = () => {
+                    if (toast.dataset.dismissed === "1") return;
+                    toast.dataset.dismissed = "1";
+                    toast.classList.remove("show");
+                    toast.classList.add("hiding");
+                    setTimeout(() => toast.remove(), 260);
+                };
+
+                closeBtn.addEventListener("click", dismiss);
+
+                toast.appendChild(dot);
+                toast.appendChild(text);
+                toast.appendChild(closeBtn);
+                container.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => toast.classList.add("show"));
+                });
+
+                if (durationMs > 0) {
+                    setTimeout(dismiss, durationMs);
+                }
+            };
+
+            document.addEventListener("DOMContentLoaded", function () {
+                @if (TempData["SuccessMessage"] is string snackSuccess && !string.IsNullOrWhiteSpace(snackSuccess))
+                {
+                        <text>window.showExamHubSnackbar(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(snackSuccess)), "success", 4000);</text>
+                }
+                @if (TempData["InfoMessage"] is string snackInfo && !string.IsNullOrWhiteSpace(snackInfo))
+                {
+                        <text>window.showExamHubSnackbar(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(snackInfo)), "info", 4000);</text>
+                }
+                @if (TempData["ErrorMessage"] is string snackError && !string.IsNullOrWhiteSpace(snackError))
+                {
+                        <text>window.showExamHubSnackbar(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(snackError)), "error", 4500);</text>
+                }
+                @if (ViewData["SnackbarErrors"] is IEnumerable<string> pageErrors)
+                {
+                        foreach (var err in pageErrors.Where(e => !string.IsNullOrWhiteSpace(e)))
+                        {
+                                <text>window.showExamHubSnackbar(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(err)), "error", 4500);</text>
+                        }
+                }
+            });
+    </script>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

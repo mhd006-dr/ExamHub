@@ -1,0 +1,64 @@
+﻿@model ExamHub.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    ViewData["HideTopbar"] = true;
+
+    var modelLevelErrors = ViewData.ModelState[string.Empty]?.Errors
+        .Select(e => e.ErrorMessage)
+        .Where(m => !string.IsNullOrWhiteSpace(m))
+        .ToList() ?? new List<string>();
+
+    if (modelLevelErrors.Any())
+    {
+        ViewData["SnackbarErrors"] = modelLevelErrors;
+    }
+}
+
+<div class="row justify-content-center eh-login-wrapper" dir="rtl">
+    <div class="col-md-6 col-lg-5">
+        <div class="card eh-login-card">
+            <div class="card-body p-4 p-md-5">
+                <div class="eh-login-brand text-center">
+                    <img src="~/images/Logo.jpg" alt="ExamHub Logo" class="eh-login-logo" />
+                    <h3 class="eh-login-title">تسجيل الدخول إلى ExamHub</h3>
+                    <p class="eh-login-subtitle">أدخل بيانات حسابك للمتابعة</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="username" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary eh-login-submit-btn w-100 py-2">دخول</button>
+                </form>
+
+                <hr class="my-4 eh-login-divider" />
+
+                <div class="text-center">
+                    <span class="text-muted">ليس لديك حساب؟</span>
+                    <a asp-action="Register" class="fw-semibold text-decoration-none eh-register-link">إنشاء حساب جديد</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

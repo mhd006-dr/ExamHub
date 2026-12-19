@@ -1,0 +1,463 @@
+﻿@using System.Text.Json
+@using ExamHub.Models.Enums
+@model ExamHub.ViewModels.Teacher.QuestionBankIndexViewModel
+@{
+    ViewData["Title"] = "بنك الأسئلة";
+    var reopenModal = TempData["ReopenQuestionModal"] as string == "true";
+
+    var modelLevelErrors = ViewData.ModelState[string.Empty]?.Errors
+        .Select(e => e.ErrorMessage)
+        .Where(m => !string.IsNullOrWhiteSpace(m))
+        .ToList() ?? new List<string>();
+
+    if (modelLevelErrors.Any())
+    {
+        ViewData["SnackbarErrors"] = modelLevelErrors;
+    }
+
+    var mcqCount = Model.Items.Count(i => i.QuestionType == QuestionType.MultipleChoice);
+    var tfCount = Model.Items.Count(i => i.QuestionType == QuestionType.TrueFalse);
+    var usageLabels = Model.Items.Take(8).Select((q, idx) => $"س#{idx + 1}").ToList();
+    var usageValues = Model.Items.Take(8).Select(q => q.UsedInExamsCount).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 eh-admin-header">
+    <div>
+        <h2 class="fw-bold mb-2 d-flex align-items-center gap-2">
+            <svg class="eh-icon-svg" style="width: 22px; height: 22px; color: #3b82f6;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+            <span>بنك الأسئلة</span>
+        </h2>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="text-muted small">التخصص:</span>
+            <span class="eh-teacher-spec-pill">@Model.SpecializationName</span>
+        </div>
+    </div>
+
+    <button type="button"
+            class="btn eh-btn-add-primary"
+            id="openCreateQuestionBtn"
+            data-bs-toggle="modal"
+            data-bs-target="#questionModal">
+        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+        </svg>
+        <span>إضافة سؤال جديد</span>
+    </button>
+</div>
+
+<!-- مخططات بيانية لتحليل بنك الأسئلة -->
+@if (Model.Items.Any())
+{
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card eh-chart-card h-100">
+                <div class="card-body p-4">
+                    <h5 class="eh-chart-title">توزيع الأسئلة حسب النوع</h5>
+                    <p class="eh-chart-subtitle">نسبة أسئلة الاختيار من متعدد إلى صح / خطأ</p>
+                    <div class="eh-chart-canvas-wrap eh-chart-canvas-wrap--sm mt-3">
+                        <canvas id="questionTypesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card eh-chart-card h-100">
+                <div class="card-body p-4">
+                    <h5 class="eh-chart-title">استخدام الأسئلة في الاختبارات</h5>
+                    <p class="eh-chart-subtitle">عدد الاختبارات التي تضم كل سؤال</p>
+                    <div class="eh-chart-canvas-wrap eh-chart-canvas-wrap--sm mt-3">
+                        <canvas id="questionUsageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- شريط البحث والفلترة -->
+<div class="card eh-qbank-filter-card mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form asp-action="QuestionBank" method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small text-muted">بحث في نص السؤال</label>
+                <input type="text"
+                       name="search"
+                       value="@Model.SearchTerm"
+                       class="form-control"
+                       placeholder="اكتب جزءاً من نص السؤال..." />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small text-muted">نوع السؤال</label>
+                <select name="typeFilter" class="form-select">
+                    <option value="All" selected="@(Model.TypeFilter == "All")">الكل</option>
+                    <option value="MultipleChoice" selected="@(Model.TypeFilter == "MultipleChoice")">اختيار من متعدد</option>
+                    <option value="TrueFalse" selected="@(Model.TypeFilter == "TrueFalse")">صح / خطأ</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn eh-btn-search flex-grow-1">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <span>بحث</span>
+                </button>
+                <a asp-action="QuestionBank" class="btn eh-btn-reset">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>إعادة ضبط</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول الأسئلة -->
+<div class="card eh-qbank-table-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 48%;">نص السؤال</th>
+                        <th>النوع</th>
+                        <th>النقاط</th>
+                        <th>الاستخدام</th>
+                        <th class="text-start">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                لا توجد أسئلة مطابقة لمعايير البحث الحالية.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            var optionsJson = JsonSerializer.Serialize(item.Options.Select(o => new
+                            {
+                                text = o.OptionText,
+                                isCorrect = o.IsCorrect
+                            }));
+
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@item.QuestionText</div>
+                                    <div class="mt-1">
+                                        @foreach (var opt in item.Options)
+                                        {
+                                            <span class="eh-qbank-opt-pill @(opt.IsCorrect ? "eh-qbank-opt-pill--correct" : "")">
+                                                @opt.OptionText
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (item.QuestionType == QuestionType.MultipleChoice)
+                                    {
+                                        <span class="badge bg-primary">اختيار من متعدد</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-dark">صح / خطأ</span>
+                                    }
+                                </td>
+                                <td class="fw-semibold">@item.DefaultPoints</td>
+                                <td class="small text-muted">@item.UsedInExamsCount اختبار</td>
+                                <td class="text-start">
+                                    <div class="d-inline-flex gap-1">
+                                        <button type="button"
+                                                class="btn btn-sm eh-btn-edit-action edit-question-btn"
+                                                data-id="@item.Id"
+                                                data-type="@((int)item.QuestionType)"
+                                                data-text="@item.QuestionText"
+                                                data-points="@item.DefaultPoints.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                data-options='@optionsJson'
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#questionModal">
+                                            <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                                            </svg>
+                                            <span>تعديل</span>
+                                        </button>
+
+                                        <form asp-action="DeleteQuestion"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('هل أنت متأكد من حذف هذا السؤال نهائياً من بنك الأسئلة؟');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="search" value="@Model.SearchTerm" />
+                                            <input type="hidden" name="typeFilter" value="@Model.TypeFilter" />
+                                            <button type="submit"
+                                                    class="btn btn-sm eh-btn-delete-action"
+                                                    disabled="@(!item.CanDelete)"
+                                                    title="@(item.CanDelete ? "حذف السؤال" : "مرتبط باختبار ولا يمكن حذفه")">
+                                                <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M3 6h18"></path>
+                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                </svg>
+                                                <span>حذف</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Dialog (Modal) إضافة وتعديل السؤال -->
+<div class="modal fade"
+     id="questionModal"
+     tabindex="-1"
+     aria-labelledby="questionModalLabel"
+     aria-hidden="true"
+     dir="rtl">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow">
+            <form asp-action="SaveQuestion" method="post" id="questionForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="search" value="@Model.SearchTerm" />
+                <input type="hidden" name="typeFilter" value="@Model.TypeFilter" />
+                <input asp-for="FormModel.Id" type="hidden" id="questionIdInput" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="questionModalLabel">
+                        @(Model.FormModel.Id.HasValue && Model.FormModel.Id.Value > 0 ? "تعديل سؤال" : "إضافة سؤال جديد")
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label asp-for="FormModel.QuestionType" class="form-label"></label>
+                            <select asp-for="FormModel.QuestionType"
+                                    asp-items="Html.GetEnumSelectList<QuestionType>()"
+                                    class="form-select"
+                                    id="questionTypeSelect">
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="FormModel.DefaultPoints" class="form-label"></label>
+                            <input asp-for="FormModel.DefaultPoints"
+                                   type="number"
+                                   step="0.5"
+                                   min="0.5"
+                                   class="form-control"
+                                   id="questionPointsInput" />
+                            <span asp-validation-for="FormModel.DefaultPoints" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="FormModel.QuestionText" class="form-label"></label>
+                        <textarea asp-for="FormModel.QuestionText"
+                                  class="form-control"
+                                  rows="3"
+                                  id="questionTextInput"></textarea>
+                        <span asp-validation-for="FormModel.QuestionText" class="text-danger small"></span>
+                    </div>
+
+                    <!-- خيارات الاختيار من متعدد -->
+                    <div id="mcqOptionsSection">
+                        <label class="form-label fw-semibold">الخيارات (حدّد الإجابة الصحيحة)</label>
+                        @for (int i = 0; i < 4; i++)
+                        {
+                            <div class="input-group mb-2">
+                                <div class="input-group-text">
+                                    <input type="radio"
+                                           name="correctOptionRadio"
+                                           class="form-check-input mt-0 mcq-correct-radio"
+                                           data-index="@i"
+                                    @(Model.FormModel.Options.Count > i && Model.FormModel.Options[i].IsCorrect ? "checked" : "") />
+                                </div>
+                                <input type="hidden"
+                                       name="FormModel.Options[@i].IsCorrect"
+                                       value="@(Model.FormModel.Options.Count > i && Model.FormModel.Options[i].IsCorrect ? "true" : "false")"
+                                       class="mcq-is-correct-hidden"
+                                       data-index="@i" />
+                                <input type="text"
+                                       name="FormModel.Options[@i].OptionText"
+                                       value="@(Model.FormModel.Options.Count > i ? Model.FormModel.Options[i].OptionText : "")"
+                                       class="form-control mcq-option-text"
+                                       placeholder="الخيار @(i + 1)" />
+                            </div>
+                        }
+                    </div>
+
+                    <!-- خيارات صح / خطأ -->
+                    <div id="tfOptionsSection" class="d-none">
+                        <label class="form-label fw-semibold">الإجابة الصحيحة</label>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="tfCorrectChoice"
+                                       id="tfTrueRadio"
+                                       value="true"
+                                       checked />
+                                <label class="form-check-label" for="tfTrueRadio">صح</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="tfCorrectChoice"
+                                       id="tfFalseRadio"
+                                       value="false" />
+                                <label class="form-check-label" for="tfFalseRadio">خطأ</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ السؤال</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+    <script>
+        (function() {
+            const charts = window.ExamHubAdminCharts;
+            if (charts && (@Model.Items.Any().ToString().ToLower())) {
+                const p = charts.palette;
+                charts.renderDoughnutChart(
+                    "questionTypesChart",
+                            @Html.Raw(JsonSerializer.Serialize(new[] { "اختيار من متعدد", "صح / خطأ" })),
+                            @Html.Raw(JsonSerializer.Serialize(new[] { mcqCount, tfCount })),
+                    [p.blue, p.cyan]
+                );
+
+                const uLabels = @Html.Raw(JsonSerializer.Serialize(usageLabels));
+                const uValues = @Html.Raw(JsonSerializer.Serialize(usageValues));
+                if (uLabels.length > 0) {
+                    charts.renderBarChart(
+                        "questionUsageChart",
+                        uLabels,
+                        uValues,
+                        p.purple,
+                        false
+                    );
+                }
+            }
+
+            const modalElement = document.getElementById("questionModal");
+            const modalLabel = document.getElementById("questionModalLabel");
+            const idInput = document.getElementById("questionIdInput");
+            const typeSelect = document.getElementById("questionTypeSelect");
+            const pointsInput = document.getElementById("questionPointsInput");
+            const textInput = document.getElementById("questionTextInput");
+
+            const mcqSection = document.getElementById("mcqOptionsSection");
+            const tfSection = document.getElementById("tfOptionsSection");
+            const mcqRadios = document.querySelectorAll(".mcq-correct-radio");
+            const mcqHiddens = document.querySelectorAll(".mcq-is-correct-hidden");
+            const mcqTexts = document.querySelectorAll(".mcq-option-text");
+            const tfTrueRadio = document.getElementById("tfTrueRadio");
+            const tfFalseRadio = document.getElementById("tfFalseRadio");
+
+            function syncCorrectHiddenFields() {
+                const isTf = typeSelect.value === "@((int)QuestionType.TrueFalse)";
+                if (isTf) {
+                    mcqHiddens[0].value = tfTrueRadio.checked ? "true" : "false";
+                    mcqHiddens[1].value = tfFalseRadio.checked ? "true" : "false";
+                    mcqHiddens[2].value = "false";
+                    mcqHiddens[3].value = "false";
+                } else {
+                    mcqRadios.forEach((radio, idx) => {
+                        mcqHiddens[idx].value = radio.checked ? "true" : "false";
+                    });
+                }
+            }
+
+            function applyQuestionTypeUI() {
+                const isTf = typeSelect.value === "@((int)QuestionType.TrueFalse)";
+                mcqSection.classList.toggle("d-none", isTf);
+                tfSection.classList.toggle("d-none", !isTf);
+                mcqTexts.forEach(inp => inp.disabled = isTf);
+                syncCorrectHiddenFields();
+            }
+
+            mcqRadios.forEach(radio => {
+                radio.addEventListener("change", syncCorrectHiddenFields);
+            });
+            tfTrueRadio?.addEventListener("change", syncCorrectHiddenFields);
+            tfFalseRadio?.addEventListener("change", syncCorrectHiddenFields);
+            typeSelect?.addEventListener("change", applyQuestionTypeUI);
+
+            document.getElementById("openCreateQuestionBtn")?.addEventListener("click", function() {
+                modalLabel.textContent = "إضافة سؤال جديد";
+                idInput.value = "";
+                typeSelect.value = "@((int)QuestionType.MultipleChoice)";
+                pointsInput.value = "1";
+                textInput.value = "";
+                mcqTexts.forEach((inp, idx) => {
+                    inp.value = "";
+                    mcqRadios[idx].checked = idx === 0;
+                });
+                tfTrueRadio.checked = true;
+                applyQuestionTypeUI();
+            });
+
+            document.querySelectorAll(".edit-question-btn").forEach(btn => {
+                btn.addEventListener("click", function() {
+                    modalLabel.textContent = "تعديل سؤال";
+                    idInput.value = this.getAttribute("data-id") || "";
+                    typeSelect.value = this.getAttribute("data-type") || "@((int)QuestionType.MultipleChoice)";
+                    pointsInput.value = this.getAttribute("data-points") || "1";
+                    textInput.value = this.getAttribute("data-text") || "";
+
+                    const opts = JSON.parse(this.getAttribute("data-options") || "[]");
+                    mcqTexts.forEach((inp, idx) => {
+                        inp.value = opts[idx]?.text || "";
+                        mcqRadios[idx].checked = Boolean(opts[idx]?.isCorrect);
+                    });
+
+                    if (opts.length >= 2) {
+                        tfTrueRadio.checked = Boolean(opts[0]?.isCorrect);
+                        tfFalseRadio.checked = Boolean(opts[1]?.isCorrect);
+                    }
+
+                    applyQuestionTypeUI();
+                });
+            });
+
+            applyQuestionTypeUI();
+
+            @if (reopenModal)
+                {
+                    <text>
+                            bootstrap.Modal.getOrCreateInstance(modalElement).show();
+                    </text>
+            }
+                })();
+    </script>
+}

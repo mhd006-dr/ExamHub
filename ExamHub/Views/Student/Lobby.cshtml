@@ -1,0 +1,92 @@
+﻿@using System.Globalization
+@model ExamHub.ViewModels.Student.ExamLobbyViewModel
+@{
+    ViewData["Title"] = $"تمهيد الاختبار - {Model.Title}";
+}
+
+<div class="row justify-content-center mt-2" dir="rtl">
+    <div class="col-lg-8">
+        <div class="card eh-lobby-card">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <div class="eh-lobby-meta">
+                            التخصص: <strong>@Model.SpecializationName</strong> |
+                            المدرس: <strong>@Model.TeacherName</strong>
+                        </div>
+                        <h2 class="fw-bold mt-2 mb-0">@Model.Title</h2>
+                    </div>
+                    <code class="fs-6 eh-exam-code-pill px-3 py-2">@Model.AccessCode</code>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <div class="eh-lobby-desc-box mb-4">@Model.Description</div>
+                }
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4">
+                        <div class="eh-lobby-stat-box h-100">
+                            <div class="text-muted small">عدد الأسئلة</div>
+                            <div class="fs-4 fw-bold mt-1">@Model.QuestionsCount</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="eh-lobby-stat-box h-100">
+                            <div class="text-muted small">مدة المحاولة</div>
+                            <div class="fs-4 fw-bold mt-1" style="color: #22d3ee;">@Model.DurationMinutes دقيقة</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="eh-lobby-stat-box h-100">
+                            <div class="text-muted small">الدرجة / النجاح</div>
+                            <div class="fs-4 fw-bold mt-1" style="color: #60a5fa;">
+                                @Model.TotalScore.ToString("0.##", CultureInfo.InvariantCulture) /
+                                @Model.PassingScore.ToString("0.##", CultureInfo.InvariantCulture)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="eh-lobby-window-note mb-4">
+                    فترة الإتاحة (UTC): من <strong>@Model.AvailabilityStartTime.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</strong>
+                    إلى <strong>@Model.AvailabilityEndTime.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture)</strong>.
+                    يُسمح بمحاولة واحدة فقط ويتم التسليم تلقائياً عند انتهاء الوقت.
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <a asp-action="Index" class="btn eh-btn-reset">
+                        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
+                        <span>رجوع</span>
+                    </a>
+
+                    @if (Model.ExistingAttemptId.HasValue && Model.ExistingAttemptSubmitted)
+                    {
+                        <a asp-action="Result" asp-route-attemptId="@Model.ExistingAttemptId.Value" class="btn eh-btn-publish-action px-4 py-2">
+                            <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            <span>عرض النتيجة</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <form asp-action="StartExam" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="examId" value="@Model.ExamId" />
+                            <button type="submit" class="btn eh-btn-add-primary px-4 py-2 fw-semibold">
+                                <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                                </svg>
+                                <span>@(Model.ExistingAttemptId.HasValue ? "استئناف الاختبار" : "بدء الاختبار الآن")</span>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

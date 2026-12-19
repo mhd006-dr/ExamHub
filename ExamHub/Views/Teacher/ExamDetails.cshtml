@@ -1,0 +1,335 @@
+﻿@using System.Globalization
+@using System.Text.Json
+@using ExamHub.Models.Enums
+@model ExamHub.ViewModels.Teacher.ExamDetailsViewModel
+@{
+    ViewData["Title"] = $"أسئلة الاختبار - {Model.Title}";
+    var questionChartLabels = Model.Questions.Select(q => $"س#{q.OrderIndex}").ToList();
+    var questionChartPoints = Model.Questions.Select(q => q.Points).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 eh-admin-header">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h2 class="fw-bold mb-0">@Model.Title</h2>
+            @if (Model.Status == ExamStatus.Draft)
+            {
+                <span class="badge bg-warning text-dark">مسودة (Draft)</span>
+            }
+            else if (Model.Status == ExamStatus.Published)
+            {
+                <span class="badge bg-success">منشور (Published)</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">مغلق (Closed)</span>
+            }
+        </div>
+        <div class="eh-exam-meta-bar">
+            التخصص: <strong>@Model.SpecializationName</strong> |
+            كود الدخول: <code class="eh-exam-code-pill">@Model.AccessCode</code> |
+            المدة: <strong>@Model.DurationMinutes</strong> دقيقة |
+            المحاولات: <strong>@Model.AttemptsCount</strong>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Exams" class="btn eh-btn-reset">
+            <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+            </svg>
+            <span>العودة للاختبارات</span>
+        </a>
+        @if (Model.CanPublish)
+        {
+            <form asp-action="PublishExam" method="post" class="d-inline"
+                  onsubmit="return confirm('نشر الاختبار «@Model.Title»؟ بعد النشر يُقفل التعديل نهائياً.');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.ExamId" />
+                <button type="submit" class="btn eh-btn-publish-action">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 2 11 13"></path>
+                        <path d="m22 2-7 20-4-9-9-4Z"></path>
+                    </svg>
+                    <span>نشر الاختبار</span>
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (!Model.IsDraft)
+{
+    <div class="alert eh-exam-lock-banner mb-4" role="alert">
+        هذا الاختبار في حالة <strong>@(Model.Status == ExamStatus.Published ? "منشور" : "مغلق")</strong>، لذلك تم قفل التعديل على الأسئلة والدرجات ودرجة النجاح لحماية سلامة اللقطات والنتائج.
+    </div>
+}
+
+<!-- ملخص الدرجات وضبط درجة النجاح -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card eh-kpi-card eh-kpi-card--cyan h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">عدد الأسئلة المضمّنة</div>
+                <div class="eh-kpi-value">@Model.Questions.Count</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card eh-kpi-card eh-kpi-card--blue h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">الدرجة الكلية (محسوبة تلقائياً)</div>
+                <div class="eh-kpi-value" style="color: #60a5fa;">@Model.TotalScore.ToString("0.##", CultureInfo.InvariantCulture)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card eh-kpi-card eh-kpi-card--green h-100">
+            <div class="card-body p-4">
+                <label class="form-label small text-muted mb-2 d-block">درجة النجاح (0 إلى @Model.TotalScore.ToString("0.##", CultureInfo.InvariantCulture))</label>
+                @if (Model.IsDraft)
+                {
+                    <form asp-action="UpdateExamPassingScore" method="post" class="d-flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="examId" value="@Model.ExamId" />
+                        <input type="hidden" name="bankSearch" value="@Model.BankSearch" />
+                        <input type="hidden" name="bankTypeFilter" value="@Model.BankTypeFilter" />
+                        <input type="number"
+                               name="passingScore"
+                               value="@Model.PassingScore.ToString("0.##", CultureInfo.InvariantCulture)"
+                               step="0.5"
+                               min="0"
+                               max="@Model.TotalScore.ToString("0.##", CultureInfo.InvariantCulture)"
+                               class="form-control" />
+                        <button type="submit" class="btn eh-btn-search px-3">حفظ</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="eh-kpi-value" style="color: #4ade80;">@Model.PassingScore.ToString("0.##", CultureInfo.InvariantCulture)</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مخطط توزيع درجات الأسئلة المضمّنة -->
+@if (Model.Questions.Any())
+{
+    <div class="card eh-chart-card mb-4">
+        <div class="card-body p-4">
+            <h5 class="eh-chart-title">توزيع درجات الأسئلة في الاختبار</h5>
+            <p class="eh-chart-subtitle">درجة كل سؤال مضمّن حسب ترتيبه داخل الاختبار</p>
+            <div class="eh-chart-canvas-wrap eh-chart-canvas-wrap--sm mt-3">
+                <canvas id="examQuestionPointsChart"></canvas>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- العمود الأيمن: الأسئلة المضمّنة في الاختبار (لقطات مستقلة) -->
+    <div class="col-lg-7">
+        <div class="card eh-spec-table-card">
+            <div class="card-header py-3">
+                <h5 class="fw-bold mb-0">أسئلة الاختبار (لقطات مستقلة - Snapshot)</h5>
+            </div>
+            <div class="card-body">
+                @if (!Model.Questions.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        لم تتم إضافة أي أسئلة إلى هذا الاختبار بعد. اختر أسئلة من بنك الأسئلة لإضافتها كلقطات مستقلة.
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @for (int i = 0; i < Model.Questions.Count; i++)
+                        {
+                            var q = Model.Questions[i];
+                            <div class="eh-snapshot-card">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div class="d-flex flex-wrap align-items-center gap-1">
+                                        <span class="badge bg-dark border">#@q.OrderIndex</span>
+                                        <span class="badge @(q.QuestionType == QuestionType.MultipleChoice ? "bg-primary" : "bg-info text-dark")">
+                                            @(q.QuestionType == QuestionType.MultipleChoice ? "اختيار من متعدد" : "صح / خطأ")
+                                        </span>
+                                        @if (q.SourceBankQuestionId.HasValue)
+                                        {
+                                            <span class="badge bg-secondary">من البنك #@q.SourceBankQuestionId</span>
+                                        }
+                                    </div>
+
+                                    @if (Model.IsDraft)
+                                    {
+                                        <div class="d-flex align-items-center gap-1">
+                                            <form asp-action="MoveExamQuestion" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="examId" value="@Model.ExamId" />
+                                                <input type="hidden" name="examQuestionId" value="@q.Id" />
+                                                <input type="hidden" name="direction" value="up" />
+                                                <input type="hidden" name="bankSearch" value="@Model.BankSearch" />
+                                                <input type="hidden" name="bankTypeFilter" value="@Model.BankTypeFilter" />
+                                                <button type="submit" class="btn btn-sm eh-btn-reset py-1 px-2" disabled="@(i == 0)" title="تحريك لأعلى">↑</button>
+                                            </form>
+
+                                            <form asp-action="MoveExamQuestion" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="examId" value="@Model.ExamId" />
+                                                <input type="hidden" name="examQuestionId" value="@q.Id" />
+                                                <input type="hidden" name="direction" value="down" />
+                                                <input type="hidden" name="bankSearch" value="@Model.BankSearch" />
+                                                <input type="hidden" name="bankTypeFilter" value="@Model.BankTypeFilter" />
+                                                <button type="submit" class="btn btn-sm eh-btn-reset py-1 px-2" disabled="@(i == Model.Questions.Count - 1)" title="تحريك لأسفل">↓</button>
+                                            </form>
+
+                                            <form asp-action="RemoveExamQuestion" method="post" class="d-inline"
+                                                  onsubmit="return confirm('إزالة هذا السؤال من الاختبار؟');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="examId" value="@Model.ExamId" />
+                                                <input type="hidden" name="examQuestionId" value="@q.Id" />
+                                                <input type="hidden" name="bankSearch" value="@Model.BankSearch" />
+                                                <input type="hidden" name="bankTypeFilter" value="@Model.BankTypeFilter" />
+                                                <button type="submit" class="btn btn-sm eh-btn-delete-action py-1 px-2">إزالة</button>
+                                            </form>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="fw-semibold mb-2">@q.QuestionText</div>
+
+                                <div class="mb-2">
+                                    @foreach (var opt in q.Options)
+                                    {
+                                        <span class="eh-option-pill @(opt.IsCorrect ? "eh-option-pill--correct" : "")">
+                                            @opt.OptionText @(opt.IsCorrect ? "(صحيح)" : "")
+                                        </span>
+                                    }
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 mt-2" style="border-top: 1px solid var(--eh-border);">
+                                    <span class="small text-muted">درجة السؤال في هذا الاختبار:</span>
+                                    @if (Model.IsDraft)
+                                    {
+                                        <form asp-action="UpdateExamQuestionPoints" method="post" class="d-flex align-items-center gap-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="examId" value="@Model.ExamId" />
+                                            <input type="hidden" name="examQuestionId" value="@q.Id" />
+                                            <input type="hidden" name="bankSearch" value="@Model.BankSearch" />
+                                            <input type="hidden" name="bankTypeFilter" value="@Model.BankTypeFilter" />
+                                            <input type="number"
+                                                   name="points"
+                                                   value="@q.Points.ToString("0.##", CultureInfo.InvariantCulture)"
+                                                   step="0.5"
+                                                   min="0.5"
+                                                   max="999.99"
+                                                   class="form-control form-control-sm"
+                                                   style="width: 92px;" />
+                                            <button type="submit" class="btn btn-sm eh-btn-edit-action py-1 px-2">تحديث الدرجة</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="fw-bold">@q.Points.ToString("0.##", CultureInfo.InvariantCulture)</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- العمود الأيسر: إضافة أسئلة من بنك الأسئلة الخاص بالمعلم -->
+    <div class="col-lg-5">
+        <div class="card eh-spec-table-card">
+            <div class="card-header py-3">
+                <h5 class="fw-bold mb-0">إضافة من بنك الأسئلة</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="ExamDetails" method="get" class="row g-2 mb-3">
+                    <input type="hidden" name="id" value="@Model.ExamId" />
+                    <div class="col-7">
+                        <input type="text"
+                               name="bankSearch"
+                               value="@Model.BankSearch"
+                               class="form-control form-control-sm"
+                               placeholder="بحث في أسئلة البنك..." />
+                    </div>
+                    <div class="col-3">
+                        <select name="bankTypeFilter" class="form-select form-select-sm">
+                            <option value="All" selected="@(Model.BankTypeFilter == "All")">الكل</option>
+                            <option value="MultipleChoice" selected="@(Model.BankTypeFilter == "MultipleChoice")">MCQ</option>
+                            <option value="TrueFalse" selected="@(Model.BankTypeFilter == "TrueFalse")">صح/خطأ</option>
+                        </select>
+                    </div>
+                    <div class="col-2">
+                        <button type="submit" class="btn btn-sm eh-btn-search w-100">فلتر</button>
+                    </div>
+                </form>
+
+                @if (!Model.AvailableBankQuestions.Any())
+                {
+                    <div class="text-center py-4 text-muted small">
+                        لا توجد أسئلة مطابقة في بنك الأسئلة الخاص بك.
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2 eh-bank-scroll-list">
+                        @foreach (var bq in Model.AvailableBankQuestions)
+                        {
+                            <div class="eh-bank-item-card d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <div class="small fw-semibold">@bq.QuestionText</div>
+                                    <div class="text-muted mt-1" style="font-size: 0.78rem;">
+                                        @(bq.QuestionType == QuestionType.MultipleChoice ? "اختيار من متعدد" : "صح / خطأ") |
+                                        النقاط الافتراضية: <strong>@bq.DefaultPoints.ToString("0.##", CultureInfo.InvariantCulture)</strong>
+                                    </div>
+                                </div>
+
+                                @if (Model.IsDraft)
+                                {
+                                    <form asp-action="AddQuestionSnapshot" method="post" class="flex-shrink-0">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="examId" value="@Model.ExamId" />
+                                        <input type="hidden" name="bankQuestionId" value="@bq.Id" />
+                                        <input type="hidden" name="bankSearch" value="@Model.BankSearch" />
+                                        <input type="hidden" name="bankTypeFilter" value="@Model.BankTypeFilter" />
+                                        <button type="submit" class="btn btn-sm @(bq.AlreadyAdded ? "eh-btn-outline-accent" : "eh-btn-add-primary") py-1 px-2">
+                                            @(bq.AlreadyAdded ? "إضافة نسخة" : "إضافة")
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+    <script>
+        (function() {
+            const charts = window.ExamHubAdminCharts;
+            const labels = @Html.Raw(JsonSerializer.Serialize(questionChartLabels));
+            const values = @Html.Raw(JsonSerializer.Serialize(questionChartPoints));
+            if (charts && labels.length > 0) {
+                charts.renderBarChart(
+                    "examQuestionPointsChart",
+                    labels,
+                    values,
+                    charts.palette.cyan,
+                    false
+                );
+            }
+        })();
+    </script>
+}

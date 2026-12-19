@@ -1,0 +1,146 @@
+﻿@model ExamHub.ViewModels.Admin.AdminDashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "لوحة تحكم المدير";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 eh-admin-header">
+    <div>
+        <h2 class="fw-bold mb-1">لوحة تحكم المدير</h2>
+        <p class="text-muted mb-0">نظرة تحليلية شاملة على حالة المنصة ومؤشراتها</p>
+    </div>
+    <span class="eh-kpi-pill">
+        أكواد الدعوة المتاحة: <strong>@Model.AvailableInviteCodes</strong>
+    </span>
+</div>
+
+<!-- بطاقات المؤشرات الرئيسية -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card eh-kpi-card eh-kpi-card--blue h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">التخصصات العلمية</div>
+                <div class="eh-kpi-value">@Model.TotalSpecializations</div>
+                <div class="eh-kpi-meta mt-2">
+                    <span class="eh-kpi-pill eh-kpi-pill--success">الفعّالة: @Model.ActiveSpecializations</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card eh-kpi-card eh-kpi-card--cyan h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">المدرسون</div>
+                <div class="eh-kpi-value">@Model.TotalTeachers</div>
+                <div class="eh-kpi-meta mt-2">إجمالي حسابات المدرسين المسجلين</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card eh-kpi-card eh-kpi-card--green h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">الطلاب</div>
+                <div class="eh-kpi-value">@Model.TotalStudents</div>
+                <div class="eh-kpi-meta mt-2">إجمالي حسابات الطلاب المسجلين</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card eh-kpi-card eh-kpi-card--amber h-100">
+            <div class="card-body p-4">
+                <div class="eh-kpi-label">الاختبارات</div>
+                <div class="eh-kpi-value">@Model.TotalExams</div>
+                <div class="eh-kpi-meta mt-2">
+                    <span class="eh-kpi-pill">المنشورة: @Model.PublishedExams</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- المخططات البيانية التفاعلية -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card eh-chart-card h-100">
+            <div class="card-body p-4">
+                <h5 class="eh-chart-title">توزيع الحسابات حسب الدور</h5>
+                <p class="eh-chart-subtitle">مقارنة بين عدد المدرسين والطلاب في المنصة</p>
+                <div class="eh-chart-canvas-wrap mt-3">
+                    <canvas id="adminAccountsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card eh-chart-card h-100">
+            <div class="card-body p-4">
+                <h5 class="eh-chart-title">حالة التخصصات والاختبارات</h5>
+                <p class="eh-chart-subtitle">الفعّالة مقابل الإجمالي والمنشورة مقابل الإجمالي</p>
+                <div class="eh-chart-canvas-wrap mt-3">
+                    <canvas id="adminPlatformStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- شريط تنقل مختصر للأقسام -->
+<div class="eh-quick-strip">
+    <div class="small text-muted fw-semibold">انتقال سريع للأقسام:</div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Users" class="eh-quick-chip">
+            <span>إدارة المستخدمين</span>
+            <span class="eh-quick-chip-count">@(Model.TotalTeachers + Model.TotalStudents)</span>
+        </a>
+        <a asp-action="Specializations" class="eh-quick-chip">
+            <span>إدارة التخصصات</span>
+            <span class="eh-quick-chip-count">@Model.TotalSpecializations</span>
+        </a>
+        <a asp-action="InviteCodes" class="eh-quick-chip">
+            <span>أكواد الدعوة</span>
+            <span class="eh-quick-chip-count">@Model.AvailableInviteCodes</span>
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const charts = window.ExamHubAdminCharts;
+            if (!charts) return;
+
+            const p = charts.palette;
+
+            charts.renderDoughnutChart(
+                "adminAccountsChart",
+                        @Html.Raw(JsonSerializer.Serialize(new[] { "المدرسون", "الطلاب" })),
+                        @Html.Raw(JsonSerializer.Serialize(new[] { Model.TotalTeachers, Model.TotalStudents })),
+                [p.cyan, p.blue]
+            );
+
+            charts.renderBarChart(
+                "adminPlatformStatusChart",
+                        @Html.Raw(JsonSerializer.Serialize(new[] {
+                                    "إجمالي التخصصات",
+                                    "التخصصات الفعّالة",
+                                    "إجمالي الاختبارات",
+                                    "الاختبارات المنشورة"
+                    })),
+                        @Html.Raw(JsonSerializer.Serialize(new[] {
+                    Model.TotalSpecializations,
+                    Model.ActiveSpecializations,
+                    Model.TotalExams,
+                    Model.PublishedExams
+                    })),
+                [p.blue, p.green, p.purple, p.amber],
+                false
+            );
+        })();
+    </script>
+}

@@ -1,0 +1,455 @@
+﻿@using ExamHub.Models.Enums
+@using System.Text.Json
+@model ExamHub.ViewModels.Teacher.ExamIndexViewModel
+@{
+    ViewData["Title"] = "إدارة الاختبارات";
+    var reopenModal = TempData["ReopenExamModal"] as string == "true";
+
+    var modelLevelErrors = ViewData.ModelState[string.Empty]?.Errors
+        .Select(e => e.ErrorMessage)
+        .Where(m => !string.IsNullOrWhiteSpace(m))
+        .ToList() ?? new List<string>();
+
+    if (modelLevelErrors.Any())
+    {
+        ViewData["SnackbarErrors"] = modelLevelErrors;
+    }
+
+    var draftCount = Model.Items.Count(i => i.Status == ExamStatus.Draft);
+    var publishedCount = Model.Items.Count(i => i.Status == ExamStatus.Published);
+    var closedCount = Model.Items.Count(i => i.Status == ExamStatus.Closed);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 eh-admin-header">
+    <div>
+        <h2 class="fw-bold mb-2 d-flex align-items-center gap-2">
+            <svg class="eh-icon-svg" style="width: 22px; height: 22px; color: #3b82f6;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6"></path>
+                <path d="M16 13H8"></path>
+                <path d="M16 17H8"></path>
+            </svg>
+            <span>إدارة الاختبارات</span>
+        </h2>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="text-muted small">التخصص:</span>
+            <span class="eh-teacher-spec-pill">@Model.SpecializationName</span>
+        </div>
+    </div>
+
+    <button type="button"
+            class="btn eh-btn-add-primary"
+            id="openCreateExamBtn"
+            data-bs-toggle="modal"
+            data-bs-target="#examModal">
+        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+        </svg>
+        <span>إنشاء اختبار جديد</span>
+    </button>
+</div>
+
+<!-- مخطط توزيع الاختبارات المعروضة حسب الحالة -->
+@if (Model.Items.Any())
+{
+    <div class="card eh-chart-card mb-4">
+        <div class="card-body p-4">
+            <h5 class="eh-chart-title">توزيع الاختبارات حسب الحالة</h5>
+            <p class="eh-chart-subtitle">نسبة الاختبارات المنشورة والمسودات والمغلقة ضمن النتائج الحالية</p>
+            <div class="eh-chart-canvas-wrap eh-chart-canvas-wrap--sm mt-3">
+                <canvas id="examsStatusBreakdownChart"></canvas>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- شريط البحث والتصفية -->
+<div class="card eh-exams-filter-card mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form asp-action="Exams" method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small text-muted">بحث بالعنوان أو كود الدخول أو الوصف</label>
+                <input type="text"
+                       name="search"
+                       value="@Model.SearchTerm"
+                       class="form-control"
+                       placeholder="ابحث بعنوان الاختبار أو كود الدخول..." />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small text-muted">الحالة</label>
+                <select name="statusFilter" class="form-select">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">الكل</option>
+                    <option value="Draft" selected="@(Model.StatusFilter == "Draft")">مسودة (Draft)</option>
+                    <option value="Published" selected="@(Model.StatusFilter == "Published")">منشور (Published)</option>
+                    <option value="Closed" selected="@(Model.StatusFilter == "Closed")">مغلق (Closed)</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn eh-btn-search flex-grow-1">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <span>بحث</span>
+                </button>
+                <a asp-action="Exams" class="btn eh-btn-reset">
+                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>إعادة ضبط</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول الاختبارات -->
+<div class="card eh-exams-table-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>الاختبار</th>
+                        <th>كود الدخول</th>
+                        <th>المدة والدرجات</th>
+                        <th>فترة الإتاحة (UTC)</th>
+                        <th>الحالة والكود</th>
+                        <th class="text-start">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                لا توجد اختبارات مطابقة للمعايير الحالية.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@item.Title</div>
+                                    <div class="small text-muted">
+                                        الأسئلة: <strong>@item.QuestionsCount</strong> | المحاولات: <strong>@item.AttemptsCount</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <code class="fs-6 eh-exam-code-pill">@item.AccessCode</code>
+                                        <button type="button"
+                                                class="btn btn-sm eh-btn-copy-code py-1 px-2 copy-access-code-btn"
+                                                data-code="@item.AccessCode">
+                                            <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                                            </svg>
+                                            <span>نسخ</span>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td class="small">
+                                    <div>المدة: <strong>@item.DurationMinutes</strong> دقيقة</div>
+                                    <div class="text-muted">
+                                        الكلية: @item.TotalScore | النجاح: @item.PassingScore
+                                    </div>
+                                </td>
+                                <td class="small">
+                                    <div>من: @item.AvailabilityStartTime.ToString("yyyy/MM/dd HH:mm")</div>
+                                    <div>إلى: @item.AvailabilityEndTime.ToString("yyyy/MM/dd HH:mm")</div>
+                                </td>
+                                <td>
+                                    @if (item.Status == ExamStatus.Draft)
+                                    {
+                                        <span class="badge bg-warning text-dark">مسودة</span>
+                                        <div class="small text-muted mt-1">الكود غير مفعّل بعد</div>
+                                    }
+                                    else if (item.Status == ExamStatus.Published)
+                                    {
+                                        <span class="badge bg-success">منشور</span>
+                                        <div class="small mt-1" style="color: #4ade80;">الكود فعّال</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">مغلق</span>
+                                        <div class="small mt-1" style="color: #f87171;">الكود منتهي/مغلق</div>
+                                    }
+                                </td>
+                                <td class="text-start">
+                                    <div class="d-inline-flex flex-wrap gap-1">
+                                        <a asp-action="ExamDetails"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm eh-btn-questions-action">
+                                            <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M9 11l3 3L22 4"></path>
+                                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                                            </svg>
+                                            <span>الأسئلة</span>
+                                        </a>
+
+                                        @if (item.CanEditCoreSettings)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm eh-btn-edit-action edit-exam-btn"
+                                                    data-id="@item.Id"
+                                                    data-title="@item.Title"
+                                                    data-description="@(item.Description ?? string.Empty)"
+                                                    data-code="@item.AccessCode"
+                                                    data-start="@item.AvailabilityStartTime.ToString("yyyy-MM-ddTHH:mm")"
+                                                    data-end="@item.AvailabilityEndTime.ToString("yyyy-MM-ddTHH:mm")"
+                                                    data-duration="@item.DurationMinutes"
+                                                    data-passing="@item.PassingScore.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#examModal">
+                                                <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                                                </svg>
+                                                <span>تعديل</span>
+                                            </button>
+
+                                            <form asp-action="PublishExam"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('نشر الاختبار «@item.Title»؟ بعد النشر يُقفل التعديل على الأسئلة والإعدادات.');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="search" value="@Model.SearchTerm" />
+                                                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                                <button type="submit" class="btn btn-sm eh-btn-publish-action">
+                                                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M22 2 11 13"></path>
+                                                        <path d="m22 2-7 20-4-9-9-4Z"></path>
+                                                    </svg>
+                                                    <span>نشر</span>
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (item.CanClose)
+                                        {
+                                            <form asp-action="CloseExam"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('إغلاق الاختبار «@item.Title» وإيقاف صلاحية كود الدخول «@item.AccessCode»؟');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="search" value="@Model.SearchTerm" />
+                                                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                                <button type="submit" class="btn btn-sm eh-btn-delete-action">
+                                                    <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                                                        <path d="m9 9 6 6"></path>
+                                                        <path d="m15 9-6 6"></path>
+                                                    </svg>
+                                                    <span>إغلاق</span>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Dialog (Modal) إنشاء وتعديل الاختبار -->
+<div class="modal fade"
+     id="examModal"
+     tabindex="-1"
+     aria-labelledby="examModalLabel"
+     aria-hidden="true"
+     dir="rtl">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow">
+            <form asp-action="SaveExam" method="post" id="examForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="search" value="@Model.SearchTerm" />
+                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                <input asp-for="FormModel.Id" type="hidden" id="examIdInput" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="examModalLabel">
+                        @(Model.FormModel.Id.HasValue && Model.FormModel.Id.Value > 0 ? "تعديل اختبار (مسودة)" : "إنشاء اختبار جديد")
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label asp-for="FormModel.Title" class="form-label"></label>
+                            <input asp-for="FormModel.Title" class="form-control" id="examTitleInput" />
+                            <span asp-validation-for="FormModel.Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="FormModel.AccessCode" class="form-label"></label>
+                            <input asp-for="FormModel.AccessCode"
+                                   class="form-control text-uppercase"
+                                   id="examCodeInput"
+                                   dir="ltr" />
+                            <span asp-validation-for="FormModel.AccessCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="FormModel.Description" class="form-label"></label>
+                        <textarea asp-for="FormModel.Description"
+                                  class="form-control"
+                                  rows="2"
+                                  id="examDescInput"></textarea>
+                        <span asp-validation-for="FormModel.Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FormModel.AvailabilityStartTime" class="form-label"></label>
+                            <input asp-for="FormModel.AvailabilityStartTime"
+                                   type="datetime-local"
+                                   class="form-control"
+                                   id="examStartInput"
+                                   dir="ltr" />
+                            <span asp-validation-for="FormModel.AvailabilityStartTime" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="FormModel.AvailabilityEndTime" class="form-label"></label>
+                            <input asp-for="FormModel.AvailabilityEndTime"
+                                   type="datetime-local"
+                                   class="form-control"
+                                   id="examEndInput"
+                                   dir="ltr" />
+                            <span asp-validation-for="FormModel.AvailabilityEndTime" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FormModel.DurationMinutes" class="form-label"></label>
+                            <input asp-for="FormModel.DurationMinutes"
+                                   type="number"
+                                   min="1"
+                                   max="600"
+                                   class="form-control"
+                                   id="examDurationInput" />
+                            <span asp-validation-for="FormModel.DurationMinutes" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="FormModel.PassingScore" class="form-label"></label>
+                            <input asp-for="FormModel.PassingScore"
+                                   type="number"
+                                   step="0.5"
+                                   min="0"
+                                   class="form-control"
+                                   id="examPassingInput" />
+                            <span asp-validation-for="FormModel.PassingScore" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ الاختبار</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+    <script>
+        (function() {
+            const charts = window.ExamHubAdminCharts;
+            if (charts && (@Model.Items.Any().ToString().ToLower())) {
+                const p = charts.palette;
+                charts.renderDoughnutChart(
+                    "examsStatusBreakdownChart",
+                            @Html.Raw(JsonSerializer.Serialize(new[] { "مسودة", "منشور", "مغلق" })),
+                            @Html.Raw(JsonSerializer.Serialize(new[] { draftCount, publishedCount, closedCount })),
+                    [p.amber, p.green, "#64748b"]
+                );
+            }
+
+            const modalElement = document.getElementById("examModal");
+            const modalLabel = document.getElementById("examModalLabel");
+            const idInput = document.getElementById("examIdInput");
+            const titleInput = document.getElementById("examTitleInput");
+            const codeInput = document.getElementById("examCodeInput");
+            const descInput = document.getElementById("examDescInput");
+            const startInput = document.getElementById("examStartInput");
+            const endInput = document.getElementById("examEndInput");
+            const durationInput = document.getElementById("examDurationInput");
+            const passingInput = document.getElementById("examPassingInput");
+
+            const defaultCode = "@Model.FormModel.AccessCode";
+            const defaultStart = "@Model.FormModel.AvailabilityStartTime.ToString("yyyy-MM-ddTHH:mm")";
+            const defaultEnd = "@Model.FormModel.AvailabilityEndTime.ToString("yyyy-MM-ddTHH:mm")";
+
+            document.getElementById("openCreateExamBtn")?.addEventListener("click", function() {
+                modalLabel.textContent = "إنشاء اختبار جديد";
+                idInput.value = "";
+                titleInput.value = "";
+                codeInput.value = defaultCode;
+                descInput.value = "";
+                startInput.value = defaultStart;
+                endInput.value = defaultEnd;
+                durationInput.value = "30";
+                passingInput.value = "0";
+            });
+
+            document.querySelectorAll(".edit-exam-btn").forEach(btn => {
+                btn.addEventListener("click", function() {
+                    modalLabel.textContent = "تعديل اختبار (مسودة)";
+                    idInput.value = this.getAttribute("data-id") || "";
+                    titleInput.value = this.getAttribute("data-title") || "";
+                    codeInput.value = this.getAttribute("data-code") || "";
+                    descInput.value = this.getAttribute("data-description") || "";
+                    startInput.value = this.getAttribute("data-start") || "";
+                    endInput.value = this.getAttribute("data-end") || "";
+                    durationInput.value = this.getAttribute("data-duration") || "30";
+                    passingInput.value = this.getAttribute("data-passing") || "0";
+                });
+            });
+
+            document.querySelectorAll(".copy-access-code-btn").forEach(btn => {
+                btn.addEventListener("click", async function() {
+                    const code = this.getAttribute("data-code");
+                    if (!code) return;
+                    const labelSpan = this.querySelector("span") || this;
+                    try {
+                        await navigator.clipboard.writeText(code);
+                        const prev = labelSpan.textContent;
+                        labelSpan.textContent = "تم النسخ";
+                        if (typeof window.showExamHubSnackbar === "function") {
+                            window.showExamHubSnackbar(`تم نسخ كود الدخول ${code} إلى الحافظة.`, "info", 2500);
+                        }
+                        setTimeout(() => { labelSpan.textContent = prev; }, 1500);
+                    } catch { }
+                });
+            });
+
+            @if (reopenModal)
+                {
+                    <text>
+                            bootstrap.Modal.getOrCreateInstance(modalElement).show();
+                    </text>
+            }
+                })();
+    </script>
+}

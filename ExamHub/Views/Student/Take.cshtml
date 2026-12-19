@@ -1,0 +1,284 @@
+﻿@using System.Globalization
+@model ExamHub.ViewModels.Student.TakeExamViewModel
+@{
+    ViewData["Title"] = $"أداء الاختبار - {Model.ExamTitle}";
+    var totalQuestions = Model.Questions.Count;
+}
+
+<form id="antiForgeryForm" method="post" class="d-none">
+    @Html.AntiForgeryToken()
+</form>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 eh-admin-header">
+    <div>
+        <h3 class="fw-bold mb-1">@Model.ExamTitle</h3>
+        <div class="text-muted small d-flex align-items-center gap-2" id="saveStatusText">
+            <svg class="eh-icon-svg" style="width: 14px; height: 14px; color: #22c55e;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>يتم حفظ إجاباتك تلقائياً على الخادم</span>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="eh-timer-badge" id="timerBadge">
+            <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>الوقت المتبقي:</span>
+            <span id="countdownTimer" dir="ltr">--:--</span>
+        </div>
+
+        <form asp-action="SubmitExam" method="post" id="submitExamForm"
+              onsubmit="return confirm('هل أنت متأكد من تسليم الاختبار نهائياً؟ لن تتمكن من تعديل إجاباتك بعد التسليم.');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="attemptId" value="@Model.AttemptId" />
+            <button type="submit" class="btn eh-btn-publish-action py-2 px-3 fw-semibold">
+                <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"></path>
+                </svg>
+                <span>تسليم الاختبار</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+@if (totalQuestions == 0)
+{
+    <div class="alert eh-exam-lock-banner" role="alert">لا توجد أسئلة مضمّنة في هذا الاختبار.</div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-9">
+            @for (int i = 0; i < totalQuestions; i++)
+            {
+                var q = Model.Questions[i];
+                <div class="card eh-take-exam-card question-card @(i == 0 ? "" : "d-none")" data-index="@i">
+                    <div class="card-header d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-bold">السؤال @(i + 1) من @totalQuestions</span>
+                        <span class="badge bg-primary">@q.Points.ToString("0.##", CultureInfo.InvariantCulture) نقطة</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <h5 class="fw-semibold mb-4">@q.QuestionText</h5>
+
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var opt in q.Options)
+                            {
+                                var isChecked = q.SelectedOptionId == opt.Id;
+                                <label class="eh-option-choice-label @(isChecked ? "is-selected" : "")">
+                                    <input type="radio"
+                                           name="question_@q.ExamQuestionId"
+                                           value="@opt.Id"
+                                           class="form-check-input mt-0 option-radio"
+                                           data-question-id="@q.ExamQuestionId"
+                                           checked="@isChecked" />
+                                    <span>@opt.OptionText</span>
+                                </label>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid var(--eh-border);">
+                            <button type="button"
+                                    class="btn eh-btn-reset prev-btn"
+                                    disabled="@(i == 0)">
+                                السابق
+                            </button>
+
+                            <span class="small text-muted">السؤال @(i + 1) / @totalQuestions</span>
+
+                            @if (i < totalQuestions - 1)
+                            {
+                                <button type="button" class="btn eh-btn-search next-btn">
+                                    التالي
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn eh-btn-publish-action finish-step-btn"
+                                        onclick="document.getElementById('submitExamForm').requestSubmit();">
+                                    إنهاء وتسليم الاختبار
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card eh-take-exam-card">
+                <div class="card-header fw-bold small py-3">تنقل سريع بين الأسئلة</div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        @for (int i = 0; i < totalQuestions; i++)
+                        {
+                            var hasAnswer = Model.Questions[i].SelectedOptionId.HasValue;
+                            var jumpClass = i == 0
+                                ? "eh-jump-btn--current"
+                                : (hasAnswer ? "eh-jump-btn--answered" : "eh-jump-btn--unanswered");
+                            <button type="button"
+                                    class="btn btn-sm eh-jump-btn jump-question-btn @jumpClass"
+                                    data-index="@i">
+                                @(i + 1)
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function() {
+            const attemptId = @Model.AttemptId;
+            const expiresAtMs = new Date("@Model.ExpiresAtUtc.ToString("O")").getTime();
+            const cards = Array.from(document.querySelectorAll(".question-card"));
+            const jumpButtons = Array.from(document.querySelectorAll(".jump-question-btn"));
+            const timerEl = document.getElementById("countdownTimer");
+            const timerBadge = document.getElementById("timerBadge");
+            const statusEl = document.getElementById("saveStatusText");
+            const antiForgeryToken = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]')?.value || "";
+            const submitForm = document.getElementById("submitExamForm");
+
+            let currentIndex = 0;
+            let autoSubmitted = false;
+
+            function setStatusMessage(text) {
+                if (!statusEl) return;
+                const span = statusEl.querySelector("span");
+                if (span) {
+                    span.textContent = text;
+                } else {
+                    statusEl.textContent = text;
+                }
+            }
+
+            function showQuestion(index) {
+                if (index < 0 || index >= cards.length) return;
+                currentIndex = index;
+                cards.forEach((card, idx) => card.classList.toggle("d-none", idx !== currentIndex));
+                document.querySelectorAll(".prev-btn").forEach(btn => btn.disabled = currentIndex === 0);
+                refreshJumpButtons();
+            }
+
+            function refreshJumpButtons() {
+                jumpButtons.forEach((btn, idx) => {
+                    const card = cards[idx];
+                    const answered = card ? Boolean(card.querySelector(".option-radio:checked")) : false;
+                    btn.classList.remove("eh-jump-btn--current", "eh-jump-btn--answered", "eh-jump-btn--unanswered");
+                    if (idx === currentIndex) {
+                        btn.classList.add("eh-jump-btn--current");
+                    } else if (answered) {
+                        btn.classList.add("eh-jump-btn--answered");
+                    } else {
+                        btn.classList.add("eh-jump-btn--unanswered");
+                    }
+                });
+            }
+
+            document.querySelectorAll(".prev-btn").forEach(btn => {
+                btn.addEventListener("click", () => showQuestion(currentIndex - 1));
+            });
+
+            document.querySelectorAll(".next-btn").forEach(btn => {
+                btn.addEventListener("click", () => showQuestion(currentIndex + 1));
+            });
+
+            jumpButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const idx = parseInt(btn.getAttribute("data-index") || "0", 10);
+                    showQuestion(idx);
+                });
+            });
+
+            document.querySelectorAll(".option-radio").forEach(radio => {
+                radio.addEventListener("change", async function() {
+                    const questionId = parseInt(this.getAttribute("data-question-id") || "0", 10);
+                    const selectedOptionId = parseInt(this.value || "0", 10);
+
+                    const parentGroup = this.closest(".d-flex.flex-column");
+                    parentGroup?.querySelectorAll("label").forEach(lbl => {
+                        lbl.classList.remove("is-selected");
+                    });
+                    this.closest("label")?.classList.add("is-selected");
+                    refreshJumpButtons();
+
+                    setStatusMessage("جاري حفظ الإجابة...");
+                    try {
+                        const res = await fetch("@Url.Action("SaveAnswer", "Student")", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "RequestVerificationToken": antiForgeryToken
+                            },
+                            body: JSON.stringify({
+                                attemptId: attemptId,
+                                examQuestionId: questionId,
+                                selectedOptionId: selectedOptionId
+                            })
+                        });
+
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.expired && data.redirectUrl) {
+                                if (typeof window.showExamHubSnackbar === "function") {
+                                    window.showExamHubSnackbar("انتهى وقت الاختبار؛ جاري التحويل للنتيجة.", "error", 3000);
+                                }
+                                window.location.href = data.redirectUrl;
+                                return;
+                            }
+                            setStatusMessage("تم حفظ الإجابة على الخادم");
+                        } else {
+                            setStatusMessage("تعذر الحفظ؛ أعد المحاولة");
+                            if (typeof window.showExamHubSnackbar === "function") {
+                                window.showExamHubSnackbar("تعذر حفظ الإجابة؛ أعد المحاولة.", "error", 3500);
+                            }
+                        }
+                    } catch {
+                        setStatusMessage("انقطاع مؤقت في الاتصال؛ سيتم المحاولة مجدداً");
+                        if (typeof window.showExamHubSnackbar === "function") {
+                            window.showExamHubSnackbar("انقطاع مؤقت في الاتصال أثناء حفظ الإجابة.", "error", 3500);
+                        }
+                    }
+                });
+            });
+
+            function updateTimer() {
+                const remainingMs = expiresAtMs - Date.now();
+                if (remainingMs <= 0) {
+                    if (timerEl) timerEl.textContent = "00:00";
+                    if (!autoSubmitted && submitForm) {
+                        autoSubmitted = true;
+                        submitForm.submit();
+                    }
+                    return;
+                }
+
+                const totalSec = Math.floor(remainingMs / 1000);
+                const mins = Math.floor(totalSec / 60);
+                const secs = totalSec % 60;
+                if (timerEl) {
+                    timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+                }
+
+                if (timerBadge) {
+                    timerBadge.classList.remove("eh-timer-badge--warning", "eh-timer-badge--danger");
+                    if (totalSec <= 60) {
+                        timerBadge.classList.add("eh-timer-badge--danger");
+                    } else if (totalSec <= 300) {
+                        timerBadge.classList.add("eh-timer-badge--warning");
+                    }
+                }
+            }
+
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        })();
+    </script>
+}

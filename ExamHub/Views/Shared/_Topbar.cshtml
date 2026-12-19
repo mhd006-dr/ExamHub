@@ -1,0 +1,73 @@
+﻿@using ExamHub.Models
+@using ExamHub.Models.Enums
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUsers> SignInManager
+@inject UserManager<ApplicationUsers> UserManager
+
+<nav class="navbar navbar-expand-lg navbar-dark eh-topbar px-3">
+    <div class="container-fluid">
+        @if (User.Identity?.IsAuthenticated == true && User.IsInRole(UserRole.Admin.ToString()) || User.IsInRole(UserRole.Teacher.ToString()))
+        {
+            <button class="btn btn-outline-secondary btn-sm d-lg-none ms-2"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#adminSidebarOffcanvas"
+                    aria-controls="adminSidebarOffcanvas"
+                    aria-label="فتح القائمة الجانبية">
+                القائمة
+            </button>
+        }
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            if (User.IsInRole(UserRole.Admin.ToString()))
+            {
+                <a class="navbar-brand eh-brand-link" asp-controller="Admin" asp-action="Index">
+                    <img src="~/images/Logo.jpg" alt="ExamHub Logo" class="eh-brand-logo" />
+                    <span class="eh-brand-text">ExamHub</span>
+                </a>
+            }
+            else if (User.IsInRole(UserRole.Teacher.ToString()))
+            {
+                <a class="navbar-brand eh-brand-link" asp-controller="Teacher" asp-action="Index">
+                    <img src="~/images/logo.png" alt="ExamHub Logo" class="eh-brand-logo" />
+                    <span class="eh-brand-text">ExamHub</span>
+                </a>
+            }
+            else
+            {
+                <a class="navbar-brand eh-brand-link" asp-controller="Student" asp-action="Index">
+                    <img src="~/images/logo.png" alt="ExamHub Logo" class="eh-brand-logo" />
+                    <span class="eh-brand-text">ExamHub</span>
+                </a>
+            }
+        }
+        else
+        {
+            <a class="navbar-brand eh-brand-link" asp-controller="Account" asp-action="Login">
+                <img src="~/images/logo.png" alt="ExamHub Logo" class="eh-brand-logo" />
+                <span class="eh-brand-text">ExamHub</span>
+            </a>
+        }
+
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            @if (SignInManager.IsSignedIn(User))
+            {
+                var currentUser = await UserManager.GetUserAsync(User);
+                <span class="eh-user-badge small d-none d-sm-inline ms-2">
+                    @(currentUser?.fullName ?? User.Identity?.Name)
+                </span>
+
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-light btn-sm">تسجيل الخروج</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="eh-login-gradient-btn">تسجيل الدخول</a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">إنشاء حساب</a>
+            }
+        </div>
+    </div>
+</nav>

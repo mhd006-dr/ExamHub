@@ -1,0 +1,131 @@
+﻿@using System.Globalization
+@using System.Text.Json
+@model List<ExamHub.ViewModels.Student.StudentAttemptHistoryItemViewModel>
+@{
+    ViewData["Title"] = "سجل الاختبارات السابقة";
+    var passedCount = Model.Count(m => m.IsSubmitted && m.IsPassed);
+    var failedCount = Model.Count(m => m.IsSubmitted && !m.IsPassed);
+    var inProgressCount = Model.Count(m => !m.IsSubmitted);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 eh-admin-header">
+    <div>
+        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
+            <svg class="eh-icon-svg" style="width: 22px; height: 22px; color: #3b82f6;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M12 7v5l3 3"></path>
+            </svg>
+            <span>سجل الاختبارات السابقة</span>
+        </h2>
+        <p class="text-muted mb-0">استعراض محاولاتك ودرجاتك وحالة كل اختبار</p>
+    </div>
+
+    <a asp-action="Index" class="btn eh-btn-add-primary">
+        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" y1="12" x2="3" y2="12"></line>
+        </svg>
+        <span>دخول اختبار جديد</span>
+    </a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="card eh-chart-card mb-4">
+        <div class="card-body p-4">
+            <h5 class="eh-chart-title">ملخص نتائج محاولاتك</h5>
+            <p class="eh-chart-subtitle">
+                ناجح: @passedCount | راسب: @failedCount | قيد التنفيذ: @inProgressCount
+            </p>
+            <div class="eh-chart-canvas-wrap eh-chart-canvas-wrap--sm mt-3">
+                <canvas id="studentHistoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card eh-history-table-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>الاختبار</th>
+                        <th>التخصص</th>
+                        <th>الدرجة</th>
+                        <th>النتيجة</th>
+                        <th class="text-start">الاستعراض</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">لم تقم بأداء أي اختبارات بعد.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.ExamTitle</td>
+                                <td class="small text-muted">@item.SpecializationName</td>
+                                <td>
+                                    <span class="eh-attempt-score-main">@item.Score.ToString("0.##", CultureInfo.InvariantCulture)</span>
+                                    <span class="eh-attempt-score-total">/ @item.TotalScore.ToString("0.##", CultureInfo.InvariantCulture)</span>
+                                </td>
+                                <td>
+                                    @if (!item.IsSubmitted)
+                                    {
+                                        <span class="badge bg-warning text-dark">قيد التنفيذ</span>
+                                    }
+                                    else if (item.IsPassed)
+                                    {
+                                        <span class="badge bg-success">ناجح</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">راسب</span>
+                                    }
+                                </td>
+                                <td class="text-start">
+                                    <a asp-action="Result" asp-route-attemptId="@item.AttemptId" class="btn btn-sm eh-btn-view-answers">
+                                        <svg class="eh-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                        <span>عرض النتيجة</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.Any())
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+        <script src="~/js/admin-charts.js" asp-append-version="true"></script>
+        <script>
+            (function() {
+                const charts = window.ExamHubAdminCharts;
+                if (!charts) return;
+
+                const p = charts.palette;
+                charts.renderDoughnutChart(
+                    "studentHistoryChart",
+                                @Html.Raw(JsonSerializer.Serialize(new[] { "ناجح", "راسب", "قيد التنفيذ" })),
+                                @Html.Raw(JsonSerializer.Serialize(new[] { passedCount, failedCount, inProgressCount })),
+                    [p.green, p.red, p.amber]
+                );
+            })();
+        </script>
+    }
+}
